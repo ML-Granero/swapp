@@ -1,0 +1,49 @@
+# Swapp · Food in check
+
+Plan one plate or up to four meals. Pick individual ingredients and see how everyday portions change your calories, protein, carbs and fat.
+
+![Swapp desktop meal picker](docs/planner.png)
+
+## Try it
+
+Run `npm start` with Node.js 22.9 or later. Open [localhost:3000](http://127.0.0.1:3000). No dependencies or API keys are needed for the illustrated example library. Run `npm test` for the unit and HTTP tests.
+
+1. Set targets and choose **Save and plan**, or choose **Try an example** for a filled lunch.
+2. Click the center to search, select a neighboring ingredient, scroll horizontally or use the arrow keys. Only the center column counts. Add up to six rows per category with **+**.
+3. Select a portion to see its weighing instructions, edit serving limits, lock a quantity or return to automatic balancing. A lock fixes the ingredient and portion until you unlock or clear it.
+4. Log a plate, then check **Day** or **Review day**. Reopen a logged meal to edit it in place. **Start over** clears the session.
+
+## How planning works
+
+The four-meal starting split is 25% breakfast, 30% lunch, 10% snack and 35% dinner. You can change it. Selecting fewer meals rescales the weights. Per-meal mode isolates one plate.
+
+Swapp subtracts logged totals for each nutrient, reserves minimums and locked quantities, then distributes the remaining budget across open meals by weight. A single ingredient prioritizes its dominant macro by energy. Multiple ingredients use a bounded discrete search to reduce relative errors, with a penalty for overshooting. The search is approximate. A gap can remain even if a better combination exists. Quantities change in practical increments. Each counter compares unrounded values and reports rounded differences. The app only declares a match when all four goals match within numerical precision.
+
+Green indicates an amount at or under target. Lime starts just above target and runs through 5% over or 1 g (10 kcal), whichever is larger. Yellow runs through 10% over or 2 g (20 kcal), whichever is larger. Orange means a larger excess. These are interface choices. Only blocking errors are red.
+
+## Adult meal guidance
+
+| Meal | Starting share | Flexible guide | Example at 2,000 kcal |
+| --- | ---: | ---: | ---: |
+| Breakfast | 25% | 15–30% | 300–600 kcal |
+| Lunch | 30% | 25–40% | 500–800 kcal |
+| Snack | 10% | 5–15% | 100–300 kcal |
+| Dinner | 35% | 25–40% | 500–800 kcal |
+
+The ranges are product defaults for three meals and **one** snack. They are not clinical cutoffs. [Harvard's Nutrition Source](https://nutritionsource.hsph.harvard.edu/snacking/) gives a rule of thumb of 150–250 kcal per snack. The [Nordic Nutrition Recommendations](https://pub.norden.org/nord2023-003/meal-patterns.html) found insufficient evidence to prescribe meal patterns based on health effects.
+
+[USDA What We Eat in America](https://www.ars.usda.gov/Services/docs.htm?docid=18349), August 2021–August 2023, tables 13, 17, 21 and 25, reports U.S. adults aged 20+ consumed 18%, 24%, 35% and 23% of energy at breakfast, lunch, dinner and **all snack occasions combined**, respectively. Survey averages describe habits. A single 500 kcal snack can fit some plans.
+
+Swapp is an adult planning tool. Example targets and ingredient estimates cannot assess a person's needs. As a conservative product choice, whole-day planning at or below 1,200 kcal is outside this version's scope. [NICE guidance](https://www.nice.org.uk/guidance/ng246/chapter/Physical-activity-and-diet) discusses clinical supervision for low-energy diets in weight management. This threshold is not a universal minimum or assurance of safety above it. Ask a registered dietitian for personal guidance.
+
+## Data and hosting
+
+Example plans use tab-scoped session storage. There is no account or meal history. The starter values are illustrative and independent of FatSecret. Food preparation and product labels matter.
+
+For optional per-ingredient lookup, obtain [FatSecret OAuth credentials](https://platform.fatsecret.com/docs/guides/authentication/oauth2), configure any required outbound IP allowlist and set FATSECRET_CLIENT_ID and FATSECRET_CLIENT_SECRET in a private .env file or Vercel server environment. Restart or redeploy. Select an eligible gram-based ingredient, then **Check FatSecret**. The server uses basic scope, matches selected exact names in ingredient.js, verifies the detail record and scales a complete gram serving. No match leaves the example values in place. Verify provider entries, terms, [attribution](https://platform.fatsecret.com/attribution), and request limits before enabling public use. Powered by [fatsecret Platform API](https://platform.fatsecret.com).
+
+Live lookup sends the ingredient name to the server and a catalog query and ID to the provider. Plans containing live values are memory-only and clear on reload. Goals and meal quantities stay in the browser. The local server also provides development search and lookup routes. Vercel serves public/ and only the functions under api/.
+
+## License
+
+[MIT](LICENSE) for Swapp. [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) illustrations retain their [MIT notice](public/foods/LICENSE.txt). DM Sans is distributed under the [SIL Open Font License](public/dm-LICENSE.txt). FatSecret data and service terms are separate.

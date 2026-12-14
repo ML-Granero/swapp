@@ -1,0 +1,118 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { foods } from '../public/foods.js'
+import {
+  allocate,
+  refresh,
+  defaults,
+  total,
+  minimum,
+  guidance,
+  zero,
+} from '../public/planner.js'
+import { ingredient } from '../ingredient.js'
+const plan = () => ({
+  goal: [2000, 120, 245, 60],
+  day: true,
+  plates: defaults.map((weight) => ({ weight, rows: [], logged: false })),
+})
+const add = (p, name, q, lock = false) => {
+  const food = foods.find((f) => f.name === name)
+  const r = { food, q: q ?? food.min, lock }
+  p.rows.push(r)
+  return r
+}
+test('four flexible targets, independent single plate and larger snack', () => {
+  const s = plan()
+  assert.deepEqual(
+    allocate(s).map((t) => t[0]),
+    [500, 600, 200, 700],
+  )
+  assert.equal(guidance(2, 500, 2000), 'larger')
+  assert.equal(guidance(2, 200, 2000), '')
+  assert.equal(guidance(2, 300, 2000), '')
+  s.day = false
+  assert.deepEqual(allocate(s)[0], s.goal)
+})
+test('chicken on its own covers protein and leaves carbs open, bread reduces the portion', () => {
+  const s = plan(),
+    p = s.plates[1],
+    chicken = add(p, 'Chicken')
+  refresh(s)
+  assert.equal(chicken.q, 115)
+  assert.equal(total(p)[2], 0)
+  add(p, 'Wheat bread')
+  refresh(s)
+  assert.ok(chicken.q < 115)
+  assert.ok(total(p)[2] > 0)
+})
+test('minimums and locks reserve enough of the day and logged amounts stay fixed', () => {
+  const s = plan(),
+    snack = s.plates[2],
+    dough = add(snack, 'Pie dough', 2, true)
+  const t = refresh(s)
+  assert.equal(t[2][0], 500)
+  assert.equal(
+    t.reduce((n, a) => n + a[0], 0),
+    2000,
+  )
+  assert.equal(dough.q, 2)
+  snack.logged = true
+  dough.lock = false
+  add(s.plates[1], 'Eggs')
+  refresh(s)
+  assert.equal(dough.q, 2)
+  assert.deepEqual(minimum(snack), total(snack))
+})
+test('last plate gets the balance and no negative targets', () => {
+  const s = plan()
+  s.plates.slice(0, 3).forEach((p) => {
+    p.logged = true
+    add(p, 'Eggs', 2)
+  })
+  assert.equal(allocate(s)[3][0], 1532)
+  s.goal = [100, 1, 1, 1]
+  assert.deepEqual(allocate(s)[3], zero())
+})
+test('practical steps hold for the entire catalog with unmet or excessive targets', () => {
+  for (const f of foods) {
+    const s = plan(),
+      p = s.plates[0],
+      r = add(p, f.name)
+    for (const goal of [[1, 1, 0, 0], [10000, 300, 400, 300], s.goal]) {
+      s.goal = goal
+      refresh(s)
+      assert.ok(r.q >= f.min && r.q <= f.max)
+      assert.equal((r.q - f.min) % f.step, 0)
+    }
+  }
+})
+test('recipe matches and lookups changing the preparation are rejected', async () => {
+  const api = {
+    search: async () => [{ name: 'Chicken salad', id: '17' }],
+    lookup: async () => ({ name: 'Tomato soup', id: '10' }),
+  }
+  assert.equal(await ingredient(api, 'Sandwich'), null)
+  assert.equal(await ingredient(api, 'Chicken'), null)
+  api.search = async () => [{ name: 'Tomatoes', id: '10' }]
+  assert.equal(await ingredient(api, 'Tomato'), null)
+  api.lookup = async () => ({
+    name: 'Tomatoes',
+    id: '10',
+    values: [18, 0.9, 3.9, 0.2],
+  })
+  assert.deepEqual(
+    (await ingredient(api, 'Tomato')).values,
+    [18, 0.9, 3.9, 0.2],
+  )
+})
+import { grade } from '../public/planner.js'
+test('small excesses stay lime, larger ones turn yellow then orange, never error red', () => {
+  assert.equal(grade(30, 30, 1), 'green')
+  assert.equal(grade(5.5, 5, 3), 'lime')
+  assert.equal(grade(31.5, 30, 2), 'lime')
+  assert.equal(grade(32, 30, 2), 'yellow')
+  assert.equal(grade(221, 200, 0), 'orange')
+  assert.equal(grade(0.5, 0, 1), 'lime')
+  assert.equal(grade(200, 0, 2), 'orange')
+})

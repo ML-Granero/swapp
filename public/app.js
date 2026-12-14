@@ -1,0 +1,637 @@
+import { foods, groups, portion } from './foods.js'
+import {
+  meals,
+  defaults,
+  bands,
+  grade,
+  active,
+  total,
+  sum,
+  minimum,
+  values,
+  refresh,
+  guidance,
+  allocate,
+} from './planner.js'
+import { icon } from './icons.js'
+const $ = (s) => document.querySelector(s),
+  main = $('main'),
+  dialog = $('dialog')
+const names = ['Calories', 'Protein', 'Carbs', 'Fat'],
+  units = ['kcal', 'g', 'g', 'g']
+const art = ['egg', 'green_salad', 'red_apple', 'fish']
+const img = (id) => `<img alt="" src="/foods/${id}.png">`
+const btn = (a, body, cls = '', title = '', extra = '') =>
+  `<button type="button" data-a="${a}" class="${cls}" ${title ? `title="${title}" aria-label="${title}"` : ''} ${extra}>${body}</button>`
+const fmt = (n) =>
+  !Number.isFinite(n) ? '—' : Number(n.toFixed(1)).toLocaleString('en-US')
+const kcal = (n) => fmt(n) + ' kcal'
+const metrics = (v) =>
+  v
+    .map(
+      (n, i) =>
+        fmt(n) + ' ' + units[i] + (i ? ' ' + names[i].toLowerCase() : ''),
+    )
+    .join(' · ')
+const start = [2000, 120, 245, 60],
+  single = [500, 30, 59, 16]
+const key = 'swapp-1'
+let session = null,
+  draft,
+  tab = 'meal',
+  libRow,
+  toastTimer
+try {
+  session = JSON.parse(sessionStorage.getItem(key))
+} catch {}
+function save() {
+  try {
+    if (
+      session &&
+      !session.plates.some((p) => active(p).some((r) => r.food.source))
+    )
+      sessionStorage.setItem(key, JSON.stringify(session))
+    else sessionStorage.removeItem(key)
+  } catch {
+    notify('Tab storage unavailable. Changes will last until reload.')
+  }
+}
+const current = () => session.plates[session.index]
+function notify(text) {
+  $('#status').textContent = text
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => ($('#status').textContent = ''), 3800)
+}
+function modal(title, body) {
+  dialog.innerHTML =
+    `<div class="line"><h2>${title}</h2>${btn('close', icon('close'), 'square', 'Close')}</div>` +
+    body
+  if (!dialog.open) dialog.showModal()
+}
+function guide() {
+  modal(
+    'How Swapp divides a day',
+    `<p>Starting shares for adults planning three meals and one snack. Adjust the percentages to fit your routine. These ranges are planning suggestions, not medical limits.</p>
+ <table><thead><tr><th>Meal</th><th>Start</th><th>Flexible range</th><th>At 2,000 kcal</th></tr></thead><tbody>${meals.map((m, i) => `<tr><td>${m}</td><td>${defaults[i]}%</td><td>${bands[i].join('–')}%</td><td>${bands[i].map((x) => x * 20).join('–')}</td></tr>`).join('')}</tbody></table>
+ <h3>Reading the bars</h3>
+ <p>Green means within target. For amounts over target, lime means a small difference, yellow a moderate one and orange a larger one. You can log all three. Red marks an error you need to fix.</p>
+ <p>A 500 kcal snack can fit your day. It uses 25% of a 2,000 kcal plan. To make it smaller, try 200 kcal and split the other 300 across open meals. Keep a larger snack if it suits you.</p>
+ <p>Swapp subtracts logged meals and reserves locked portions and minimum servings. Other portions can change as you plan. Only the centered ingredients count. All four targets must match for a full match.</p>
+ <p class="small"><a href="https://nutritionsource.hsph.harvard.edu/snacking/" target="_blank" rel="noopener">Harvard</a> suggests 150–250 kcal per snack as a rule of thumb. <a href="https://pub.norden.org/nord2023-003/meal-patterns.html" target="_blank" rel="noopener">Nordic Nutrition Recommendations</a> found insufficient evidence for universal meal patterns. Ask a registered dietitian about your own needs.</p>`,
+  )
+}
+const row = (group) => ({ group, food: null, lock: false, q: 0 })
+function setup(edit = false) {
+  draft = {
+    editing: edit,
+    day: session?.day ?? true,
+    goal: session?.goal.slice() ?? start.slice(),
+    selected: session?.plates.map((p) => p.id) ?? [0, 1, 2, 3],
+    weights: defaults.slice(),
+  }
+  session?.plates.forEach((p) => (draft.weights[p.id] = p.weight))
+  drawSetup()
+}
+function drawSetup() {
+  let { editing, day, goal, selected } = draft
+  main.innerHTML = `<div class="line heading"><div><h1>${editing ? 'Edit targets' : 'Plan your meals'}</h1><p>Choose your meals and set your nutrition targets.</p></div>${editing ? btn('cancel', 'Cancel', 'outline') : btn('example', icon('spark') + ' Try an example', 'outline')}</div>
+ <div class="layout"><section class="setup"><div class="line"><h2>${day ? 'Which meals are you planning?' : 'Choose one meal'}</h2><span class="badge">${selected.length} selected</span></div>
+ <div class="choices">${meals.map((m, i) => btn('choose ' + i, `${img(art[i])}<b>${m}</b><span>${selected.includes(i) ? '✓' : ''}</span>`, 'choice c' + i + (selected.includes(i) ? ' checked' : ''), '', `aria-pressed="${selected.includes(i)}" ${editing ? 'disabled' : ''}`)).join('')}</div>
+ <div class="line targets"><h2>Nutrition targets</h2><div class="switch">${['Whole day', 'Per meal'].map((x, i) => btn('scope ' + i, x, day === !i ? 'on' : '', '', editing ? 'disabled' : '')).join('')}</div></div>
+ <div class="fields">${names.map((x, i) => `<label>${x}<span><input id="n${i}" type="number" min="0" step="any" value="${goal[i]}" aria-label="${x}">${units[i]}</span></label>`).join('')}</div>
+ <div id="notice"></div><div class="line bottom"><p class="small">${editing ? 'Start over to change meal selection.' : 'Example values. Enter your own goals.'}</p>${btn('begin', (editing ? 'Save changes' : 'Save and plan') + icon('arrow'), 'primary')}</div></section>
+ <section class="summary"><div class="line"><h2>${day ? 'Starting split' : 'Meal target'}</h2>${btn('guide', icon('help'), 'square', 'How meal targets work')}</div>
+ <p>${day ? 'Adjust each share of your daily calories.' : 'These goals apply to one plate.'}</p>
+ <div id="split"></div>
+ <div class="tip bottom"><b>${day ? 'How the split works' : 'Planning one meal'}</b><p>${day ? 'Logging a meal updates the remaining targets. Locked quantities and minimum portions stay in place.' : 'You can swap ingredients and lock portions without setting a full day’s goals.'}</p></div></section></div>`
+  drawSplit()
+}
+function drawSplit() {
+  const { selected, day, weights, goal } = draft
+  const w = selected.reduce((s, i) => s + weights[i], 0)
+  $('#split').innerHTML =
+    `<div class="bar">${selected.map((i) => `<i class="c${i}" style="width:${(100 * weights[i]) / w}%"></i>`).join('')}</div>` +
+    selected
+      .map(
+        (i) =>
+          `<div class="line share"><i class="c${i}"></i><b>${meals[i]}</b><span>${fmt((100 * weights[i]) / w)}%</span><strong>${kcal((goal[0] * weights[i]) / w)}</strong></div>`,
+      )
+      .join('') +
+    (day && selected.length > 1
+      ? btn('adjust', icon('sliders') + ' Adjust split', 'text')
+      : '')
+  const [k, p, c, f] = goal
+  const block =
+    goal.some((n) => !Number.isFinite(n) || n < 0 || n > 100000) ||
+    k <= 0 ||
+    !(p + c + f)
+      ? 'Enter positive calories and at least one macro. Check all four fields.'
+      : day && k <= 1200
+        ? 'Swapp does not plan full days at or below 1,200 kcal. Review this target with a registered dietitian.'
+        : ''
+  const diff = 4 * (p + c) + 9 * f - k
+  $('#notice').innerHTML =
+    block || Math.abs(diff) > k * 0.1
+      ? `<p class="${block ? 'error' : 'warn'}">${block || 'Your macros suggest about ' + kcal(k + diff) + '. Matching all four values may be difficult.'}</p>`
+      : ''
+  $('[data-a="begin"]').disabled = !!block
+}
+function adjust() {
+  const { selected, weights, goal } = draft
+  modal(
+    'Adjust the split',
+    `<p>Set each meal’s share of ${kcal(goal[0])}. The percentages should add up to 100.</p>
+ ${selected.map((i) => `<label class="line share"><b>${meals[i]}</b><small>${selected.length === 4 ? bands[i].join('–') + '% guide' : ''}</small><input class="weight" type="number" min="1" max="100" step="0.1" value="${weights[i]}">%</label>`).join('')}
+ <div id="advice"></div><div class="line">${btn('standard', 'Use default split', 'outline')}${btn('apply', 'Apply split', 'primary')}</div>`,
+  )
+  advice()
+}
+const percentages = () =>
+  [...dialog.querySelectorAll('.weight')].map((el) => Number(el.value))
+function advice() {
+  const ws = percentages(),
+    sumW = ws.reduce((a, b) => a + b, 0)
+  $('[data-a="apply"]').disabled =
+    Math.abs(sumW - 100) > 0.001 || ws.some((v) => v < 1 || v > 100)
+  const comments = ws.map((w, j) => {
+    const i = draft.selected[j],
+      size = guidance(i, w, 100)
+    return size && ws.length === 4
+      ? `${meals[i]} is ${size} than the guide at ${kcal((draft.goal[0] * w) / 100)}. ${i === 2 && size === 'larger' ? 'You can shift some to breakfast or keep it here.' : ''}`
+      : ''
+  })
+  $('#advice').innerHTML =
+    `<p>Total · ${fmt(sumW)}%</p><p>${comments.join(' ')}</p>`
+}
+function normalize() {
+  const ids = draft.selected,
+    sumW = ids.reduce((s, i) => s + defaults[i], 0)
+  draft.weights = defaults.map((x) => Math.round((100 * x) / sumW))
+  draft.weights[ids.at(-1)] +=
+    100 - ids.reduce((s, i) => s + draft.weights[i], 0)
+}
+function begin(example = false) {
+  if (example) {
+    setup()
+  }
+  const { day, goal, selected, weights, editing } = draft
+  const plates = selected.map((id, i) => ({
+    ...(editing
+      ? session.plates[i]
+      : { id, logged: false, rows: groups.map((_, g) => row(g)) }),
+    weight: weights[id],
+  }))
+  session = {
+    day,
+    goal,
+    plates,
+    index: editing ? session.index : example ? 1 : 0,
+  }
+  if (example) current().rows.forEach((r, i) => pick(r, [0, 8, 16, 19, 24][i]))
+  draft = null
+  tab = 'meal'
+  draw()
+}
+function pick(r, index) {
+  const food = foods[index]
+  Object.assign(r, { food, lock: false, q: food?.min || 0 })
+}
+function list(g) {
+  return foods.map((f, i) => (f.group === g ? i : -1)).filter((i) => i >= 0)
+}
+function reel(r, i, p) {
+  const options = list(r.group),
+    j = options.findIndex((k) => foods[k].name === r.food?.name)
+  const at = (d) =>
+    options[
+      j < 0
+        ? d > 0
+          ? 0
+          : options.length - 1
+        : (j + d + options.length) % options.length
+    ]
+  const option = (k) =>
+    btn(
+      'pick ' + i + ' ' + k,
+      img(foods[k].icon) + foods[k].name,
+      'option',
+      '',
+      '' + (r.lock || p.logged ? 'disabled' : ''),
+    )
+  const disabled = r.lock || p.logged ? 'disabled' : ''
+  return `<div class="reel" data-row="${i}"><div class="category">${groups[r.group]}${btn('add ' + r.group, icon('plus'), 'square', 'Add ' + groups[r.group] + ' row', p.logged || p.rows.filter((x) => x.group === r.group).length >= 6 ? 'disabled' : '')}</div>
+ ${btn('pick ' + i + ' ' + at(-1), '‹', 'arrow', 'Previous ' + groups[r.group], disabled)}
+ ${option(at(-1))}
+ ${r.food ? btn('portion ' + i, img(r.food.icon) + `<span>${r.food.name}<small>${portion(r.food, r.q)}</small></span>`, 'center selected') : btn('library ' + i, p.logged ? 'Empty' : icon('plus') + ' Choose', 'center', '', p.logged ? 'disabled' : '')}
+ ${option(at(1))}
+ ${btn('pick ' + i + ' ' + at(1), '›', 'arrow', 'Next ' + groups[r.group], disabled)}
+ ${btn('lock ' + i, icon(r.lock || p.logged ? 'lock' : 'open'), 'square ' + (r.lock ? 'locked' : ''), r.lock ? 'Unlock portion' : 'Lock portion', p.logged || !r.food ? 'disabled' : '')}
+ ${btn('clear ' + i, icon('close'), 'square', 'Clear or remove row', p.logged || (!r.food && p.rows.filter((x) => x.group === r.group).length === 1) ? 'disabled' : '')}</div>`
+}
+function counters(t, g) {
+  return t
+    .map((v, i) => {
+      const shade = grade(v, g[i], i),
+        diff = v - g[i],
+        met = Math.abs(diff) < 1e-7,
+        over = diff > 0 && !met
+      const amount = (n) => (n > 0 && n < 0.05 ? '&lt;0.1' : fmt(n))
+      return `<div class="counter ${shade}"><div class="line"><b>${names[i]}</b><strong >${met ? 'Met' : amount(Math.abs(diff)) + ' ' + units[i] + (over ? ' over' : ' left')}</strong></div>
+ <div class="meter"><i style="width:${Math.min(100, g[i] ? (100 * v) / g[i] : v ? 100 : 0)}%"></i></div><small>${fmt(v)} / ${fmt(g[i])} ${units[i]}</small></div>`
+    })
+    .join('')
+}
+function draw() {
+  const { plates, goal, day, index } = session,
+    p = current(),
+    targets = refresh(session),
+    target = p.logged && p.loggedTarget ? p.loggedTarget : targets[index]
+  const t = total(p),
+    all = sum(plates.map(total)),
+    daily = day && tab === 'day'
+  const preview = daily ? all : t,
+    limit = daily ? goal : target
+  const matched = preview.every((v, i) => Math.abs(v - limit[i]) < 1e-7)
+  const gap = sum(plates.map(minimum)).map((v, i) => v - goal[i])
+  const size = plates.length === 4 && guidance(p.id, t[0], goal[0])
+  const warnings = gap
+    .map((v, i) =>
+      v > 1e-7
+        ? (v < 0.05 ? '&lt;0.1' : fmt(v)) +
+          ' ' +
+          units[i] +
+          ' ' +
+          names[i].toLowerCase()
+        : '',
+    )
+    .filter(Boolean)
+  const gradeForGap = ['green', 'lime', 'yellow', 'orange']
+    .reverse()
+    .find((shade) =>
+      gap.some((v, i) => grade(v + goal[i], goal[i], i) === shade),
+    )
+  const msg = warnings.length
+    ? 'Minimums and fixed portions exceed your ' +
+      (day ? 'day' : 'meal') +
+      ' by ' +
+      warnings.join(', ') +
+      '. Try a swap or unlock a portion.'
+    : active(p).length && size && (size === 'larger' || p.logged)
+      ? `This ${meals[p.id].toLowerCase()} is ${size} than the guide at ${fmt((t[0] * 100) / goal[0])}% of the day. ${size === 'larger' && p.id === 2 ? 'Keep it or move some to an open meal.' : 'Keep it if it suits your plan.'}`
+      : p.logged
+        ? 'This plate is logged. Edit it to adjust ingredients or portions.'
+        : matched
+          ? 'All four targets met.'
+          : active(p).length
+            ? 'Select a center tile to change the portion or check how to weigh it.'
+            : 'Choose a center tile or click a food to start. Only the center column counts.'
+  main.innerHTML = `<div class="line heading"><div><h1>${p.logged ? 'Review' : 'Build'} ${meals[p.id].toLowerCase()}</h1><p>${p.logged ? 'Logged' : 'Target'} · ${metrics(target)}</p></div><div class="switch mealTabs">${plates.map((m, i) => btn('meal ' + i, (m.logged ? '✓ ' : '') + meals[m.id], i === index ? 'active' : '')).join('')}</div></div>
+ <div class="layout"><section class="picker"><div class="line"><h2>Ingredients</h2>${btn('facts', 'Nutrition by ingredient', 'outline', '', active(p).length ? '' : 'disabled')}</div>
+ <div class="columns"><span>Category</span><span>On your plate</span><span>Lock</span></div>
+ ${p.rows.map((r, i) => reel(r, i, p)).join('')}
+ <div class="bottom"><p class="tip ${warnings.length ? gradeForGap : size === 'larger' ? 'warn' : ''}" role="status">${msg}</p>
+ <div class="line">${btn('edit', icon('sliders') + ' Edit targets', 'outline')}${btn('log', (p.logged ? 'Edit' : 'Log') + ' ' + meals[p.id].toLowerCase() + (p.logged ? '' : icon('arrow')), 'primary', '', active(p).length ? '' : 'disabled')}</div></div></section>
+ <section class="summary"><div class="line"><h2>${daily ? 'Day forecast' : p.logged ? 'Logged plate' : 'Plate totals'}</h2>${day ? `<div class="switch">${btn('view meal', 'Meal', !daily ? 'on' : '')}${btn('view day', 'Day', daily ? 'on' : '')}</div>` : ''}</div>
+ <p>${daily ? 'All planned and logged ingredients' : p.logged ? 'Amounts saved for this meal' : 'Compared with your ' + meals[p.id].toLowerCase() + ' targets'}</p>
+ <div aria-live="polite">${counters(preview, limit)}</div>
+ <div class="tip bottom"><b>${day ? 'Day total · ' + kcal(all[0]) : 'Plate total · ' + kcal(t[0])}</b><p>${day ? plates.filter((x) => x.logged).length + ' of ' + plates.length + ' meals logged · ' + (all[0] > goal[0] ? kcal(all[0] - goal[0]) + ' over' : kcal(goal[0] - all[0]) + ' left') : 'Portions adjust as you swap.'}</p>${day ? btn('overview', 'Review day ' + icon('arrow'), 'text') : ''}</div></section></div>
+ <p class="hint">Use the arrows or scroll sideways to swap. Select + to add up to six rows per category.</p>`
+  save()
+}
+function library(i) {
+  libRow = i
+  const r = i == null ? null : current().rows[i]
+  modal(
+    r ? groups[r.group] : 'Ingredient library',
+    `<p>${r ? 'Choose an ingredient for this row.' : 'Select an ingredient to see serving sizes and nutrition.'}</p>
+ <input placeholder="Search ingredients" id="query" type="search" aria-label="Search ingredients">
+ <div id="results"></div><small>Example ingredients · Estimates vary by preparation and brand.</small>`,
+  )
+  results()
+}
+function results() {
+  const q = $('#query').value.toLowerCase(),
+    r = libRow == null ? null : current().rows[libRow]
+  $('#results').innerHTML =
+    foods
+      .map((f, i) =>
+        (!r || r.group === f.group) &&
+        (f.name + ' ' + f.note + ' ' + groups[f.group])
+          .toLowerCase()
+          .includes(q)
+          ? btn(
+              r ? 'pick ' + libRow + ' ' + i : 'info ' + i,
+              img(f.icon) +
+                '<span>' +
+                f.name +
+                '<small>' +
+                f.note +
+                '</small></span>',
+              'item',
+            )
+          : '',
+      )
+      .join('') || '<p>No results. Try another ingredient.</p>'
+}
+function detail(i, info = false) {
+  const p = session && current(),
+    r = info ? null : p.rows[i],
+    f = info ? foods[i] : r.food
+  modal(
+    f.name,
+    `<div class="item">${img(f.icon)}<p>${f.note}.</p></div>
+ <p>Example range · ${portion(f, f.min)} to ${portion(f, f.max)}<br>Adjust in steps of ${portion(f, f.step)}.</p>
+ ${
+   r && !p.logged
+     ? `<label class="line">Portion (${f.unit === 'eighth' ? 'eighths of a sheet' : f.unit})<input type="number" id="qty" min="${f.min}" max="${f.max}" step="${f.step}" value="${r.q}"></label>
+ <details><summary>Adjust serving limits</summary><label>Minimum <input id="min" type="number" min="${f.step}" max="${f.max}" step="${f.step}" value="${f.min}"></label>
+ <label>Maximum <input id="max" type="number" min="${f.step}" max="${f.unit === 'g' || f.unit === 'ml' ? 1000 : f.unit === 'eighth' ? 8 : 12}" step="${f.step}" value="${f.max}"></label></details>`
+     : ''
+ }
+ <p id="nutrition"></p><div id="provider"></div>
+ ${r && !p.logged ? `<div class="line">${btn('auto ' + i, 'Auto balance', 'outline')}${btn('saveQty ' + i, icon('lock') + ' Save and lock', 'primary')}</div>` : info ? btn('library', 'Back to library', 'outline') : ''}`,
+  )
+  function preview() {
+    const q = $('#qty') ? +$('#qty').value : (r?.q ?? f.min)
+    $('#nutrition').className = ''
+    $('#nutrition').textContent =
+      portion(f, q) + ' · ' + metrics(values({ food: f }, q))
+  }
+  preview()
+  if ($('#qty')) $('#qty').oninput = preview
+  if (
+    r &&
+    !p.logged &&
+    f.unit === 'g' &&
+    providerAvailable &&
+    !['Steak', 'Greek yogurt', 'Sweet potato'].includes(f.name)
+  ) {
+    $('#provider').innerHTML =
+      btn('lookup ' + i, 'Check FatSecret', 'outline') +
+      ' <a href="https://platform.fatsecret.com" target="_blank" rel="noopener">Powered by fatsecret Platform API</a>'
+  }
+}
+let providerAvailable = false
+fetch('/api/status')
+  .then((r) => r.json())
+  .then((data) => (providerAvailable = data.configured))
+  .catch(() => {})
+async function lookup(i) {
+  const box = $('#provider'),
+    r = current().rows[i]
+  box.textContent = 'Checking the ingredient…'
+  try {
+    const res = await fetch(
+      '/api/ingredient?name=' + encodeURIComponent(r.food.name),
+    )
+    if (!res.ok) throw Error()
+    const data = await res.json()
+    if (!box.isConnected || !dialog.open) return
+    r.food = {
+      ...r.food,
+      values: data.values,
+      source: data.id,
+      note:
+        foods.find((f) => f.name === r.food.name).note +
+        ' · FatSecret ' +
+        data.id,
+    }
+    dialog.close()
+    draw()
+    detail(i)
+    notify('Live values applied. This plan will clear on reload.')
+  } catch {
+    box.textContent =
+      'No verified match available. Keeping your current values.'
+  }
+}
+function setQty(i, lock) {
+  const r = current().rows[i],
+    f = r.food
+  const min = +$('#min').value,
+    max = +$('#max').value,
+    q = +$('#qty').value
+  $('#qty').min = min
+  $('#qty').max = max
+  if (
+    min > max ||
+    !$('#min').checkValidity() ||
+    !$('#max').checkValidity() ||
+    (lock && !$('#qty').checkValidity())
+  ) {
+    $('#nutrition').className = 'error'
+    $('#nutrition').textContent =
+      'Check the range and portion. Use steps of ' + portion(f, f.step) + '.'
+    return false
+  }
+  r.food = { ...f, min, max }
+  r.q = lock ? q : min
+  r.lock = lock
+  return true
+}
+function table(items) {
+  return `<table><thead><tr><th>Item</th>${names.map((n) => '<th>' + n + '</th>').join('')}</tr></thead><tbody>${items.map(([name, v]) => `<tr><td>${name}</td>${v.map((x, i) => '<td>' + fmt(x) + ' ' + units[i] + '</td>').join('')}</tr>`).join('')}</tbody></table>`
+}
+function overview() {
+  const { plates, goal } = session,
+    targets = allocate(session)
+  modal(
+    'Review day',
+    `<p>Logged meals and current selections</p>${table([...plates.map((p) => [meals[p.id] + (p.logged ? ' ✓' : ''), total(p)]), ['Total', sum(plates.map(total))], ['Goal', goal]])}
+ <h3>Remaining meal targets</h3>${plates.map((p, i) => (p.logged ? '' : `<p><b>${meals[p.id]}</b> · ${metrics(targets[i])}</p>`)).join('') || '<p>All meals logged. Select a meal tab to edit it.</p>'}${counters(sum(plates.map(total)), goal)}`,
+  )
+}
+function act(action) {
+  const [a, b, c] = action.split(' '),
+    i = Number(b),
+    p = session && current(),
+    r = p?.rows[i]
+  switch (a) {
+    case 'guide':
+      return guide()
+    case 'close':
+      return dialog.close()
+    case 'example':
+      return begin(true)
+    case 'choose':
+      if (!draft.day) draft.selected = [i]
+      else if (!draft.selected.includes(i)) draft.selected.push(i)
+      else if (draft.selected.length > 1)
+        draft.selected = draft.selected.filter((k) => k !== i)
+      else return notify('Choose at least one meal')
+      draft.selected.sort()
+      normalize()
+      return drawSetup()
+    case 'scope':
+      if (draft.day === !i) return
+      draft.day = !i
+      draft.selected = i ? [1] : [0, 1, 2, 3]
+      draft.goal = (i ? single : start).slice()
+      normalize()
+      return drawSetup()
+    case 'adjust':
+      return adjust()
+    case 'standard':
+      normalize()
+      dialog.close()
+      return drawSplit()
+    case 'apply':
+      percentages().forEach((v, j) => (draft.weights[draft.selected[j]] = v))
+      dialog.close()
+      return drawSplit()
+    case 'begin':
+      return begin()
+    case 'reset':
+      return modal(
+        'Start over?',
+        `<p>This clears your goals, ingredients and logged meals from this tab.</p><div class="line">${btn('close', 'Cancel', 'outline')}${btn('confirm', 'Clear session', 'primary')}</div>`,
+      )
+    case 'confirm':
+      session = null
+      save()
+      dialog.close()
+      return setup()
+    case 'edit':
+      return setup(true)
+    case 'cancel':
+      draft = null
+      break
+    case 'library':
+      return library(b == null ? null : i)
+    case 'info':
+      return detail(i, true)
+    case 'lookup':
+      return lookup(i)
+    case 'portion':
+      return detail(i)
+    case 'auto':
+    case 'saveQty':
+      if (!setQty(i, a === 'saveQty')) return
+      break
+    case 'meal':
+      session.index = i
+      tab = 'meal'
+      break
+    case 'view':
+      tab = b
+      break
+    case 'add': {
+      const pos = p.rows.findLastIndex((r) => r.group === i)
+      if (!p.logged && p.rows.filter((r) => r.group === i).length < 6)
+        p.rows.splice(pos + 1, 0, row(i))
+      break
+    }
+    case 'clear':
+      if (p.rows.filter((x) => x.group === r.group).length > 1)
+        p.rows.splice(i, 1)
+      else p.rows[i] = row(r.group)
+      break
+    case 'pick':
+      if (p.logged || r.lock) return
+      pick(r, Number(c))
+      break
+    case 'lock':
+      r.lock = !r.lock
+      break
+    case 'log':
+      if (!p.logged) p.loggedTarget = allocate(session)[session.index]
+      p.logged = !p.logged
+      if (p.logged) {
+        const next = session.plates.findIndex(
+          (x, k) => k > session.index && !x.logged,
+        )
+        const open =
+          next >= 0 ? next : session.plates.findIndex((x) => !x.logged)
+        if (open >= 0) session.index = open
+        else if (session.day) tab = 'day'
+        notify(meals[p.id] + ' logged')
+      } else tab = 'meal'
+      break
+    case 'overview':
+      return overview()
+    case 'facts':
+      return modal(
+        'Nutrition by ingredient',
+        table([
+          ...active(p).map((x) => [
+            x.food.name + '<small>' + portion(x.food, x.q) + '</small>',
+            values(x),
+          ]),
+          ['Total', total(p)],
+        ]) +
+          '<p>' +
+          active(p)
+            .map((x) => x.food.name + ' · ' + x.food.note)
+            .join('<br>') +
+          '</p>',
+      )
+    default:
+      return
+  }
+  dialog.close()
+  draw()
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-a]')
+  if (b && !b.disabled) act(b.dataset.a)
+})
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'query') results()
+  if (e.target.matches('.weight')) advice()
+  if (e.target.matches('.fields input')) {
+    draft.goal[names.findIndex((_, i) => e.target.id === 'n' + i)] =
+      e.target.value === '' ? NaN : Number(e.target.value)
+    drawSplit()
+  }
+})
+function move(el, dir) {
+  const reel = el.closest('.reel')
+  if (!reel) return
+  const target = reel.querySelectorAll('.arrow')[dir > 0 ? 1 : 0]
+  if (target.disabled) return
+  target.click()
+  $(`[data-row="${reel.dataset.row}"] .center`)?.focus({ preventScroll: true })
+}
+document.addEventListener('keydown', (e) => {
+  if (
+    ['ArrowLeft', 'ArrowRight'].includes(e.key) &&
+    e.target.closest('.reel')
+  ) {
+    e.preventDefault()
+    move(e.target, e.key === 'ArrowLeft' ? -1 : 1)
+  }
+})
+let last = 0,
+  delta = 0
+main.addEventListener(
+  'wheel',
+  (e) => {
+    const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0)
+    if (!dx || !e.target.closest('.reel')) return
+    e.preventDefault()
+    if (Date.now() - last < 250) return
+    delta += dx
+    if (Math.abs(delta) >= 18) {
+      move(e.target, delta)
+      last = Date.now()
+      delta = 0
+    }
+  },
+  { passive: false },
+)
+let touch
+main.addEventListener('touchstart', (e) => (touch = e.touches[0].clientX), {
+  passive: true,
+})
+main.addEventListener(
+  'touchend',
+  (e) => {
+    const dx = touch - e.changedTouches[0].clientX
+    if (Math.abs(dx) > 45 && e.target.closest('.reel')) {
+      e.preventDefault()
+      move(e.target, dx)
+    }
+  },
+  { passive: false },
+)
+session ? draw() : setup()
