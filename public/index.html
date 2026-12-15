@@ -13,39 +13,67 @@
       <nav>
         <a class="brand" href="/" aria-label="Swapp home"
           ><img src="logo.svg" width="38" alt="" />swapp</a
-        ><span class="tag">Food in check</span>
-        <a class="mode" href="#calculator">Nutrition calculator</a
-        ><button data-a="library">Ingredient library</button
-        ><button data-a="guide">Meal guide</button
-        ><button data-a="about">About this app</button
-        ><button class="outline" data-a="reset">↻ <span>Start over</span></button>
+        >
+        <div class="workflows">
+          <a href="#planner" data-label>Meal planner</a>
+          <a href="#calculator" data-label>Nutrition calculator</a>
+        </div>
         <select id="language" aria-label="Language / Idioma">
           <option value="en" lang="en">EN</option>
           <option value="es-AR" lang="es-AR">ES</option>
         </select>
+        <details class="tools">
+          <summary>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M3 5h18M3 12h18M3 19h18" /></svg
+            ><span data-label>Menu</span>
+          </summary>
+          <div class="toolList">
+            <button data-a="library" data-label>Ingredient library</button>
+            <button data-a="guide" data-label>Meal guide</button>
+            <button data-a="about" data-label>About this app</button>
+            <a
+              data-label
+              id="changelog"
+              href="/changelog.html"
+              target="_blank"
+              rel="noopener"
+              >Changelog</a
+            >
+            <a
+              data-label
+              href="https://github.com/ML-Granero/swapp"
+              target="_blank"
+              rel="noopener"
+              >View on GitHub</a
+            >
+            <button data-a="reset">↻ <span data-label>Start over</span></button>
+          </div>
+        </details>
       </nav>
     </header>
     <main></main>
     <main id="calculator" hidden></main>
     <footer>
       <span
-        ><span>For adults 18+ · Estimated nutrition ·</span>
+        ><span data-label>For adults 18+ · Estimated nutrition ·</span>
         <span id="storageNote">This tab only</span></span
       >
       <span class="footerLinks">
-        <a id="changelog" href="/changelog.html" target="_blank" rel="noopener">Changelog</a>
         <a
+          data-label
           href="https://github.com/ML-Granero/swapp/issues/new/choose"
           target="_blank"
           rel="noopener noreferrer"
           title="Open a public GitHub issue. Sign-in required."
           >Report a bug or suggest an idea</a
-        >
-        <a
-          href="https://github.com/ML-Granero/swapp"
-          target="_blank"
-          rel="noopener"
-          >View on GitHub</a
         >
       </span>
     </footer>

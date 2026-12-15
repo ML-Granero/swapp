@@ -31,9 +31,9 @@ Vibe coded by [lauraishuman.com](https://lauraishuman.com).
 ## Getting started
 
 1. Set targets and choose **Save and plan**, or choose **Try an example** for a filled lunch.
-2. Click the center to search, select a neighboring ingredient, click the arrows or use the arrow keys. Only the center column counts. Add up to six rows per category with **+**.
+2. Select **Choose** to search, select a neighboring ingredient, click the arrows or use the arrow keys. Only the center column counts. After choosing an ingredient, use **+** beside its category to add more rows, up to six per category.
 3. Select a portion to see its weighing instructions, edit serving limits, lock a quantity or return to automatic balancing. A lock fixes the ingredient and portion until you unlock or clear it.
-4. Log a plate, then check **Day** or **Review day**. Reopen a logged meal to edit it in place. **Start over** clears the session.
+4. Log a plate, then check **Day** or **Review day**. Reopen a logged meal to edit it in place. **Menu → Start over** clears the session.
 
 ## Get recipes with AI
 
@@ -72,9 +72,9 @@ Swapp is an adult planning tool. Example targets and ingredient estimates cannot
 
 By default, Swapp keeps your plan and calculator entries in the current tab only. There’s no account or meal history.
 
-**Remember my plans on this device** is off by default. Turn it on during setup or under **Edit targets** and save. Swapp keeps one copy of your latest goals, meal split, ingredients, portions and serving limits in this browser’s local storage. Each update replaces that copy. A fresh visit restores the plan without marking meals as eaten. Extras, calculator entries and earlier versions stay out of the saved copy.
+**Remember my plans on this device** is off by default. Turn it on during setup or under **Plate tools → Edit targets** and save. Swapp keeps one copy of your latest goals, meal split, ingredients, portions and serving limits in this browser’s local storage. Each update replaces that copy. A fresh visit restores the plan without marking meals as eaten. Extras, calculator entries and earlier versions stay out of the saved copy.
 
-Swapp doesn’t upload this copy or sync it across devices. Anyone using the same browser profile can access it, so leave this off on shared profiles. Uncheck it under **Edit targets** to erase the saved copy immediately, or use **Start over** in the planner. Clearing site data also removes it.
+Swapp doesn’t upload this copy or sync it across devices. Anyone using the same browser profile can access it, so leave this off on shared profiles. Uncheck it under **Plate tools → Edit targets** to erase the saved copy immediately, or use **Menu → Start over** in the planner. Clearing site data also removes it.
 
 If you choose **Check FatSecret** where available, Swapp sends the ingredient name to the server, which queries FatSecret for that food. Your goals and portion sizes stay in your browser. Applying live values removes the remembered copy and turns off saving for that plan. Plans containing live lookup results clear when you reload.
 
@@ -92,7 +92,7 @@ Before accepting meat or seafood, Swapp checks the current meal's protein target
 
 Open [Nutrition calculator](https://swapp-rho.vercel.app/#calculator) to enter ingredients and amounts without targets. Choose a meal, select **Add ingredient** and edit quantities directly in the table. Enter amounts in the indicated units, including fractional servings. Each line and the meal totals update as you type. **Day** combines the four calculator tabs. Totals use unrounded nutrient values and may differ slightly from the sum of displayed rows.
 
-Calculator entries are stored separately in the current tab. Changing calculator amounts never rebalances a planned meal. **Clear meal** removes the current calculator meal and **Start over** clears only the active mode.
+Calculator entries are stored separately in the current tab. Changing calculator amounts never rebalances a planned meal. **Clear meal** removes the current calculator meal and **Menu → Start over** clears only the active mode.
 
 ## Outside meals
 

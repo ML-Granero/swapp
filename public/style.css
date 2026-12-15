@@ -92,13 +92,6 @@ nav {
   font-weight: 850;
   gap: 9px;
 }
-.tag {
-  margin-right: auto;
-  color: var(--muted);
-  border-left: 1px solid var(--line);
-  padding-left: 20px;
-  margin-left: 8px;
-}
 .line,
 footer,
 .category {
@@ -616,9 +609,6 @@ td:first-child {
   .heading {
     flex-wrap: wrap;
   }
-  .tag {
-    display: none;
-  }
   .brand {
     margin-right: auto;
   }
@@ -1031,11 +1021,11 @@ td:first-child {
     width: 100%;
     min-width: 0;
   }
-  .picker > .line button {
+  .picker > .line > button {
     grid-area: 1 / 4;
     justify-self: center;
   }
-  .picker > .line [data-a='facts'] {
+  .picker > .line .tools {
     grid-area: 1 / 5 / 2 / -1;
     justify-self: end;
   }
@@ -1163,17 +1153,6 @@ td:first-child {
 [hidden] {
   display: none !important;
 }
-.mode {
-  background: #e2f5d0;
-  color: #154b38;
-  border-radius: 10px;
-  padding: 9px 14px;
-  text-decoration: none;
-  font-weight: 700;
-}
-.mode:hover {
-  background: #d4edbb;
-}
 #calculator .layout {
   align-items: start;
 }
@@ -1270,12 +1249,6 @@ td:first-child {
   margin: 10px 0 24px;
 }
 @media (max-width: 1100px) {
-  nav .tag {
-    display: none;
-  }
-  nav .brand {
-    margin-right: auto;
-  }
   .calcEmpty > div {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1294,9 +1267,6 @@ td:first-child {
     flex-wrap: wrap;
     gap: 4px;
     padding: 8px 0;
-  }
-  .mode {
-    font-size: 13px;
   }
   .calcEmpty button {
     font-size: 12px;
@@ -1333,25 +1303,6 @@ td:first-child {
 .about button {
   padding: 0;
   color: var(--green);
-}
-@media (max-width: 1190px) {
-  nav .tag {
-    display: none;
-  }
-  nav .brand {
-    margin-right: auto;
-  }
-}
-@media (min-width: 821px) and (max-width: 1010px) {
-  nav {
-    gap: 3px;
-  }
-  nav button,
-  nav .mode,
-  nav .outline {
-    font-size: 13px;
-    padding: 8px;
-  }
 }
 .swapGuide,
 .swapInfo {
@@ -1549,49 +1500,182 @@ td:first-child {
   color: var(--muted);
   line-height: 1.35;
 }
+/* Persistent workspaces and secondary actions */
+nav .brand {
+  margin-right: clamp(8px, 2vw, 32px);
+}
+.workflows {
+  display: flex;
+  align-self: stretch;
+  gap: 24px;
+  margin-right: auto;
+}
+.workflows a {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  padding: 3px 2px 0;
+}
+.workflows a:hover,
+.workflows [aria-current] {
+  color: var(--brand);
+  border-color: var(--green);
+}
 #language {
-  width: auto;
-  padding: 7px 4px;
+  font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  color: var(--muted);
+  background: white;
+  border: 0;
   cursor: pointer;
+  font-weight: 700;
+  width: auto;
+  padding: 6px;
 }
-nav {
-  white-space: nowrap;
+.tools {
+  position: relative;
 }
-@media (max-width: 1350px) {
-  nav .tag {
-    display: none;
+.tools summary {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  color: var(--brand);
+}
+.tools summary::-webkit-details-marker {
+  display: none;
+}
+.tools summary:hover,
+.tools[open] summary {
+  background: var(--light);
+}
+.toolList {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 5px);
+  z-index: 10;
+  display: grid;
+  background: white;
+  box-shadow: 0 8px 32px #143b3020;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 6px;
+  min-width: 210px;
+  width: max-content;
+}
+.toolList button,
+.toolList a {
+  font-size: 14px;
+  padding: 10px 14px;
+  justify-content: flex-start;
+  text-decoration: none;
+  border-radius: 8px;
+  text-align: left;
+}
+.toolList a:hover {
+  background: var(--light);
+}
+.toolList button:disabled {
+  color: var(--muted);
+  opacity: 0.65;
+}
+.toolList [data-a='reset'] {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  margin-top: 4px;
+  color: #974637;
+}
+.toolList [data-a='reset']:hover {
+  background: #fff4ef;
+}
+.footerLinks a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.footerLinks a:hover {
+  text-decoration: underline;
+}
+.picker > .line > button:disabled {
+  visibility: hidden;
+}
+.reel .square:disabled {
+  visibility: hidden;
+}
+.reel .center:not(.selected) {
+  background: #f7f9f5;
+  color: var(--muted);
+  border-color: #d6e2d3;
+}
+.reel .center:not(.selected):hover {
+  background: var(--light);
+  border-color: var(--green);
+}
+.reel .option {
+  background: transparent;
+}
+.reel .category .square {
+  background: transparent;
+  color: var(--green);
+}
+.reel .arrow {
+  color: var(--muted);
+}
+.reel:has(.center:not(.selected)) .category .square {
+  visibility: hidden;
+}
+.reels:not(.ranked) .option:disabled,
+.reels:not(.ranked) .arrow:disabled {
+  visibility: hidden;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1011px) {
+  .reel:has(.center:not(.selected)):not(:hover, :focus-within)
+    :is(.option, .arrow) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (min-width: 1011px) {
+  .picker:not(:has(.ranked)) .bottom {
+    grid-template-columns: 1fr auto;
+  }
+  .picker:not(:has(.ranked)) .bottom :is(.tip, .portion-error) {
+    grid-column: 1;
+  }
+  .picker:not(:has(.ranked)) .bottom .primary {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .picker .bottom .tip:not(.warn, .lime, .yellow, .orange) {
+    background: transparent;
+    color: var(--muted);
+    padding-left: 0;
+  }
+}
+@media (max-width: 1010px) {
+  .picker:not(:has(.ranked)) .bottom .line {
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 820px) {
+  .workflows {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    font-size: 13px;
+    gap: 14px;
+  }
+  .workflows a {
+    padding: 6px 0;
   }
   nav .brand {
     margin-right: auto;
-  }
-}
-@media (min-width: 821px) and (max-width: 1150px) {
-  nav {
-    gap: 3px;
-  }
-  nav button,
-  nav .mode,
-  nav .outline {
-    padding: 8px 6px;
-    font-size: 13px;
-  }
-}
-:lang(es) nav .tag {
-  display: none;
-}
-:lang(es) nav .brand {
-  margin-right: auto;
-}
-@media (min-width: 821px) and (max-width: 900px) {
-  nav .brand {
-    font-size: 24px;
-  }
-  nav button,
-  nav .mode,
-  nav .outline {
-    font-size: 12px;
-    padding-inline: 4px;
   }
 }

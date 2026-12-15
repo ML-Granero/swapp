@@ -215,7 +215,7 @@ function setup(edit = false) {
 }
 function drawSetup() {
   let { editing, day, goal, selected } = draft
-  main.innerHTML = `<div class="line heading"><div><h1>${editing ? tr('Edit targets') : tr('Plan your meals')}</h1><p>${tr('Choose your meals and set your nutrition targets.')}</p></div>${editing ? btn('cancel', tr('Cancel'), 'outline') : btn('example', icon('spark') + tr(' Try an example'), 'outline')}</div>
+  main.innerHTML = `<div class="line heading"><div><h1>${editing ? tr('Edit targets') : tr('Plan your meals')}</h1><p>${tr('Choose your meals and set your nutrition targets.')}</p></div>${editing ? btn('cancel', tr('Cancel'), 'outline') : btn('example', icon('spark') + tr(' Try an example'), 'text')}</div>
  <div class="layout"><section class="setup"><div class="line"><h2>${day ? tr('Which meals are you planning?') : tr('Choose one meal')}</h2><span class="badge">${selected.length}${isSpanish() && selected.length === 1 ? ' elegida' : tr(' selected')}</span></div>
  <div class="choices">${meals.map((m, i) => btn('choose ' + i, `${img(art[i])}<b>${tr(m)}</b><span>${selected.includes(i) ? '✓' : ''}</span>`, 'choice c' + i + (selected.includes(i) ? ' checked' : ''), '', `aria-pressed="${selected.includes(i)}" ${editing ? 'disabled' : ''}`)).join('')}</div>
  <div class="line targets"><h2>${tr('Nutrition targets')}</h2><div class="switch">${[tr('Whole day'), tr('Per meal')].map((x, i) => btn('scope ' + i, x, day === !i ? 'on' : '', '', editing ? 'disabled' : '')).join('')}</div></div>
@@ -478,7 +478,7 @@ function reel(r, i, p) {
   return `<div class="reel" data-row="${i}"><div class="category">${btn('library ' + i, foodText(groups[r.group]) + (r.family ? '<small>' + foodText(r.family) + '</small>' : ''), 'browse', tr('Browse ') + foodText(groups[r.group]), r.lock || p.logged ? 'disabled' : '')}${btn('add ' + r.group, icon('plus'), 'square', isSpanish() ? 'Agregar fila de ' + foodText(groups[r.group]) : tr('Add ') + foodText(groups[r.group]) + tr(' row'), p.logged || p.rows.filter((x) => x.group === r.group).length >= 6 ? 'disabled' : '')}</div>
  ${btn('pick ' + i + ' ' + at(-1), '‹', 'arrow', tr('Previous ') + foodText(groups[r.group]), disabled)}
  ${option(at(-1))}
- ${r.food ? btn('portion ' + i, img(r.food.icon) + `<span>${foodText(r.food.name)}<small>${portion(r.food, r.q)}</small></span>`, 'center selected') : btn('library ' + i, p.logged ? tr('Empty') : icon('plus') + tr(' Choose'), 'center', '', p.logged ? 'disabled' : '')}
+ ${r.food ? btn('portion ' + i, img(r.food.icon) + `<span>${foodText(r.food.name)}<small>${portion(r.food, r.q)}</small></span>`, 'center selected') : btn('library ' + i, p.logged ? tr('Empty') : icon('plus') + tr(' Choose'), 'center', tr(' Choose').trim() + ' · ' + foodText(groups[r.group]), p.logged ? 'disabled' : '')}
  ${option(at(1))}
  ${btn('pick ' + i + ' ' + at(1), '›', 'arrow', tr('Next ') + foodText(groups[r.group]), disabled)}
  ${btn('lock ' + i, icon(r.lock || p.logged ? 'lock' : 'open'), 'square ' + (r.lock ? 'locked' : ''), r.lock ? tr('Unlock portion') : tr('Lock portion'), p.logged || !r.food ? 'disabled' : '')}
@@ -561,12 +561,12 @@ function draw() {
           active(p).length ? '' : 'disabled',
         )
   main.innerHTML = `<div class="line heading"><div><h1>${swapping ? tr('Swap') : p.logged ? tr('Review') : tr('Build')} ${tr(meals[p.id]).toLowerCase()}</h1><p>${p.logged ? tr('Logged') : tr('On plate')} · ${metrics(t)}</p></div><div class="switch mealTabs">${plates.map((m, i) => btn('meal ' + i, (m.logged ? '✓ ' : '') + tr(meals[m.id]), i === index ? 'active' : '')).join('')}</div></div>
- <div class="layout"><section class="picker"><div class="line"><h2>${swapping ? tr('Ranked swaps') : tr('Ingredients')}</h2>${controls}<select id="jump"  aria-label="${tr('Jump to category')}"><option value="">${tr('Jump to…')}</option>${groups.map((name, g) => (swapping && !active(p).some((r) => r.group === g) ? '' : '<option value="' + g + '">' + foodText(name) + '</option>')).join('')}</select>${btn('facts', tr('Nutrition by ingredient'), 'outline', '', active(p).length ? '' : 'disabled')}</div>
+ <div class="layout"><section class="picker"><div class="line"><h2>${swapping ? tr('Ranked swaps') : tr('Ingredients')}</h2>${controls}<select id="jump"  aria-label="${tr('Jump to category')}"><option value="">${tr('Jump to…')}</option>${groups.map((name, g) => (swapping && !active(p).some((r) => r.group === g) ? '' : '<option value="' + g + '">' + foodText(name) + '</option>')).join('')}</select><details class="tools"><summary>${icon('sliders')}${tr('Plate tools')}</summary><div class="toolList">${btn('facts', tr('Nutrition by ingredient'), '', '', active(p).length ? '' : 'disabled')}${swapping ? '' : btn('edit', tr('Edit targets'))}</div></details></div>
  ${swapping ? `<div class="swapGuide">${tr('Move right for the closest swap first. Ranked by protein, then carbs, then fat.')}</div>` : ''}
  <div class="columns"><span>${tr('Category')}</span><span>${tr('On your plate')}</span><span>${swapping ? tr('Rank') : tr('Lock')}</span></div>
  <div class="reels ${swapping ? 'ranked' : ''}" style="--rows:${groups.length}">${p.rows.map((r, i) => reel(r, i, p)).join('')}</div>${swapping ? swapSummary(p, t) : ''}
  <div class="bottom"><p class="tip ${warnings.length ? gradeForGap : !swapping && size === 'larger' ? 'warn' : ''}" role="status">${swapping && !warnings.length ? tr('Choose “Keep swaps” to save these portions or log the plate now.') : msg}</p>
- <div class="line">${swapping ? btn('keepMeal', tr('Keep swaps'), 'primary') : btn('edit', icon('sliders') + tr(' Edit targets'), 'outline')}${btn('log', (p.logged ? tr('Edit') : tr('Log')) + ' ' + tr(meals[p.id]).toLowerCase() + (p.logged ? '' : icon('arrow')), 'primary', '', active(p).length ? '' : 'disabled')}</div></div></section>
+ <div class="line">${swapping ? btn('keepMeal', tr('Keep swaps'), 'primary') : ''}${btn('log', (p.logged ? tr('Edit') : tr('Log')) + ' ' + tr(meals[p.id]).toLowerCase() + (p.logged ? '' : icon('arrow')), 'primary', '', active(p).length ? '' : 'disabled')}</div></div></section>
  <section class="summary"><div class="line"><h2>${daily ? tr('Day forecast') : p.logged ? tr('Logged plate') : tr('Plate totals')}</h2>${day ? `<div class="switch">${btn('view meal', tr('Meal'), !daily ? 'on' : '')}${btn('view day', tr('Day'), daily ? 'on' : '')}</div>` : ''}</div>
  <p>${daily ? tr('Planned meals, logged meals and extras') : p.logged ? tr('Amounts saved for this meal') : tr('Compared with your ') + tr(meals[p.id]).toLowerCase() + tr(' targets')}</p>
  <div aria-live="polite">${counters(preview, limit)}</div>
@@ -1135,7 +1135,23 @@ function act(action) {
   dialog.close()
   draw()
 }
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return
+  const menu = document.querySelector('.tools[open]')
+  if (menu) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+document.addEventListener('focusin', (e) => {
+  for (const menu of document.querySelectorAll('.tools[open]'))
+    if (!menu.contains(e.target)) menu.open = false
+})
 document.addEventListener('click', (e) => {
+  for (const menu of document.querySelectorAll('.tools[open]')) {
+    if (e.target.closest('summary') !== menu.querySelector('summary'))
+      menu.open = false
+  }
   const b = e.target.closest('button[data-a]')
   if (b && !b.disabled) act(b.dataset.a)
 })
@@ -1188,19 +1204,19 @@ function route() {
   storageNote()
   main.hidden = manual
   $('#calculator').hidden = !manual
-  $('.mode').textContent = manual
-    ? tr('Meal planner')
-    : tr('Nutrition calculator')
-  $('.mode').href = manual ? '#planner' : '#calculator'
+  for (const link of document.querySelectorAll('.workflows a')) {
+    if (link.hash === (manual ? '#calculator' : '#planner'))
+      link.setAttribute('aria-current', 'page')
+    else link.removeAttribute('aria-current')
+  }
   if (manual) calc.draw()
   else if (!main.children.length) session ? draw() : setup()
   window.scrollTo(0, 0)
 }
-const labels = [
-  ...document.querySelectorAll(
-    'nav .tag, nav button:not(.outline), nav .outline span, footer > span:first-child > span:first-child, .footerLinks a',
-  ),
-].map((el) => [el, el.textContent.trim()])
+const labels = [...document.querySelectorAll('[data-label]')].map((el) => [
+  el,
+  el.textContent.trim(),
+])
 function localizeShell() {
   document.documentElement.lang = language
   document.title = 'Swapp · ' + tr('Food in check')

@@ -1,4 +1,6 @@
 export default {
+  Menu: 'Menú',
+  'Plate tools': 'Opciones',
   Calories: 'Calorías',
   Protein: 'Proteínas',
   Carbs: 'Carbohidratos',
