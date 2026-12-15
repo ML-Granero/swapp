@@ -26,9 +26,7 @@ Vibe coded by [lauraishuman.com](https://lauraishuman.com).
 
 [Report a bug or suggest an idea](https://github.com/ML-Granero/swapp/issues/new/choose) or [browse existing issues](https://github.com/ML-Granero/swapp/issues). Sign in to GitHub to post. Issues are public, so please use sample data and keep personal health information out of reports and screenshots.
 
-## Run Swapp locally
-
-Run `npm start` with Node.js 22.9 or later. Open [localhost:3000](http://127.0.0.1:3000). No dependencies or API keys are needed for the illustrated ingredient library. Run `npm test` for the unit and HTTP tests.
+## Getting started
 
 1. Set targets and choose **Save and plan**, or choose **Try an example** for a filled lunch.
 2. Click the center to search, select a neighboring ingredient, click the arrows or use the arrow keys. Only the center column counts. Add up to six rows per category with **+**.
@@ -43,7 +41,7 @@ The four-meal starting split is 25% breakfast, 30% lunch, 10% snack and 35% dinn
 
 The meal counters compare against the meal's share of the remaining day after accounting for the other meals. The current plate's own minimums and locks cannot inflate its targets. The optimizer still reserves those amounts when balancing the rest of the day.
 
-Swapp subtracts logged totals for each nutrient, reserves minimums and locked quantities, then distributes the remaining budget across open meals by weight. A single ingredient prioritizes its dominant macro by energy. Multiple ingredients use a bounded discrete search to reduce relative errors, with a penalty for overshooting. For a multi-ingredient plate, Swapp checks all serving combinations except the widest range, where a binary search finds the best remaining portion. If the other ranges produce more than 20,000 combinations, a faster approximate search takes over. Locked amounts stay fixed. The planner can only reproduce calculator portions inside the configured ranges and steps. Quantities change in practical increments. Each counter compares unrounded values and reports rounded differences. The app only declares a match when all four goals match within numerical precision.
+Swapp subtracts what you’ve already eaten and divides the remaining calories and macros among open meals. It adjusts unlocked portions in practical steps. You’ll see a match only when all four targets are met.
 
 Green indicates an amount at or under target. Lime starts just above target and runs through 5% over or 1 g (10 kcal), whichever is larger. Yellow runs through 10% over or 2 g (20 kcal), whichever is larger. Orange means a larger excess. These are interface choices. Only blocking errors are red.
 
@@ -62,23 +60,17 @@ The ranges are product defaults for three meals and **one** snack. They are not 
 
 Swapp is an adult planning tool. Example targets and ingredient estimates cannot assess a person's needs. As a conservative product choice, whole-day planning at or below 1,200 kcal is outside this version's scope. [NICE guidance](https://www.nice.org.uk/guidance/ng246/chapter/Physical-activity-and-diet) discusses clinical supervision for low-energy diets in weight management. This threshold is not a universal minimum or assurance of safety above it. Ask a registered dietitian for personal guidance.
 
-## Data and hosting
+## Privacy
 
-Plans use tab-scoped session storage. There is no account or meal history. The bundled catalog is independent of FatSecret. Food preparation and product labels matter.
+Swapp keeps your plan and calculator entries in the current browser tab. You don’t need an account, and Swapp keeps no meal history on a server.
 
-For optional per-ingredient lookup, obtain [FatSecret OAuth credentials](https://platform.fatsecret.com/docs/guides/authentication/oauth2), configure any required outbound IP allowlist and set FATSECRET_CLIENT_ID and FATSECRET_CLIENT_SECRET in a private .env file or Vercel server environment. Restart or redeploy. Select an eligible gram-based ingredient, then **Check FatSecret**. The server uses basic scope, matches selected exact names in ingredient.js, verifies the detail record and scales a complete gram serving. No match leaves the example values in place. Verify provider entries, terms, [attribution](https://platform.fatsecret.com/attribution), and request limits before enabling public use. Powered by [fatsecret Platform API](https://platform.fatsecret.com).
-
-Live lookup sends the ingredient name to the server and a catalog query and ID to the provider. Plans containing live values are memory-only and clear on reload. Goals and meal quantities stay in the browser. The local server also provides development search and lookup routes. Vercel serves public/ and only the functions under api/.
-
-## License
-
-[MIT](LICENSE) for Swapp. [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) illustrations retain their [MIT notice](public/foods/LICENSE.txt). DM Sans is distributed under the [SIL Open Font License](public/dm-LICENSE.txt). FatSecret data and service terms are separate.
+If you choose **Check FatSecret** where available, Swapp sends the ingredient name to the server, which queries FatSecret for that food. Your goals and portion sizes stay in your browser. Plans containing live lookup results clear when you reload.
 
 ## Ingredient library
 
 The ten rows cover meat, fish and seafood, eggs and dairy, vegetables, fruit, legumes, rice and grains, bread, oils and nuts & seeds. All ten rows fit on a standard desktop. When you add duplicate rows, use **Jump to** or scroll vertically. Trackpad and wheel scrolling never swap ingredients. Click its category name to search or restrict swaps to a subgroup. Select **All subgroups** and pick a new ingredient to remove the filter.
 
-The catalog contains 526 entries from [USDA FoodData Central, SR Legacy](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip) and one illustrative pie dough. Counts include different preparations and cuts. Each USDA entry links to its source. The nutrition vector uses USDA nutrient IDs 1008, 1003, 1005 and 1004 in that order. Weight entries use 100 g of edible material. Counted units use the weight in the description. For milk, kefir and oils we scale the USDA portion weight using approximate kitchen volumes of 240 ml per cup, 30 ml per fluid ounce, 15 ml per tablespoon and 5 ml per teaspoon. The serving ranges are editable planning choices. Recipe suggestions and complete coverage of every local variety are outside this version.
+The catalog contains 526 entries from [USDA FoodData Central, SR Legacy](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip) and one illustrative pie dough. Counts include different preparations and cuts. Each USDA entry links to its source. Check the preparation and weighing instructions for each ingredient. Raw and cooked weights can give different results. The serving ranges are editable planning choices. Recipe suggestions and complete coverage of every local variety are outside this version.
 
 ### Protein limits when adding meat or seafood
 
@@ -95,3 +87,11 @@ Calculator entries are stored separately in the current tab. Changing calculator
 On the planner setup screen, in a saved plan or in the nutrition calculator, choose **+ Outside meals** to enter a name and the calories, protein, carbs and fat printed on a package. Enter servings eaten (including fractions) for a per-serving label or grams eaten for a per-100-g label. If the numbers cover exactly what you ate, use one serving. Reopen the list to edit or remove entries.
 
 Outside foods count once toward the day and take no meal slots. The planner adjusts open meals while preserving logged meals and locked quantities. Single-meal plans show a combined total for the plate and outside foods while keeping the plate target independent. The calculator has its own list and includes it in Day totals only. Entries stay in the current browser tab with their respective plans.
+
+## Contributing
+
+Want to run Swapp yourself or contribute a change? See the [development guide](DEVELOPMENT.md) for local setup, tests, nutrition calculations and optional integrations.
+
+## License
+
+[MIT](LICENSE) for Swapp. [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) illustrations retain their [MIT notice](public/foods/LICENSE.txt). DM Sans is distributed under the [SIL Open Font License](public/dm-LICENSE.txt). FatSecret data and service terms are separate.
