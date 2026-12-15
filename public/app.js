@@ -332,20 +332,26 @@ function draw() {
   main.innerHTML = `<div class="line heading"><div><h1>${p.logged ? 'Review' : 'Build'} ${meals[p.id].toLowerCase()}</h1><p>${p.logged ? 'Logged' : 'Target'} · ${metrics(target)}</p></div><div class="switch mealTabs">${plates.map((m, i) => btn('meal ' + i, (m.logged ? '✓ ' : '') + meals[m.id], i === index ? 'active' : '')).join('')}</div></div>
  <div class="layout"><section class="picker"><div class="line"><h2>Ingredients</h2><select id="jump" aria-label="Jump to category"><option value="">Jump to…</option>${groups.map((name, g) => '<option value="' + g + '">' + name + '</option>').join('')}</select>${btn('facts', 'Nutrition by ingredient', 'outline', '', active(p).length ? '' : 'disabled')}</div>
  <div class="columns"><span>Category</span><span>On your plate</span><span>Lock</span></div>
- <div class="reels">${p.rows.map((r, i) => reel(r, i, p)).join('')}</div>
+ <div class="reels" style="--rows:${groups.length}">${p.rows.map((r, i) => reel(r, i, p)).join('')}</div>
  <div class="bottom"><p class="tip ${warnings.length ? gradeForGap : size === 'larger' ? 'warn' : ''}" role="status">${msg}</p>
  <div class="line">${btn('edit', icon('sliders') + ' Edit targets', 'outline')}${btn('log', (p.logged ? 'Edit' : 'Log') + ' ' + meals[p.id].toLowerCase() + (p.logged ? '' : icon('arrow')), 'primary', '', active(p).length ? '' : 'disabled')}</div></div></section>
  <section class="summary"><div class="line"><h2>${daily ? 'Day forecast' : p.logged ? 'Logged plate' : 'Plate totals'}</h2>${day ? `<div class="switch">${btn('view meal', 'Meal', !daily ? 'on' : '')}${btn('view day', 'Day', daily ? 'on' : '')}</div>` : ''}</div>
  <p>${daily ? 'All planned and logged ingredients' : p.logged ? 'Amounts saved for this meal' : 'Compared with your ' + meals[p.id].toLowerCase() + ' targets'}</p>
  <div aria-live="polite">${counters(preview, limit)}</div>
  <div class="tip bottom"><b>${day ? 'Day total · ' + kcal(all[0]) : 'Plate total · ' + kcal(t[0])}</b><p>${day ? plates.filter((x) => x.logged).length + ' of ' + plates.length + ' meals logged · ' + (all[0] > goal[0] ? kcal(all[0] - goal[0]) + ' over' : kcal(goal[0] - all[0]) + ' left') : 'Portions adjust as you swap.'}</p>${day ? btn('overview', 'Review day ' + icon('arrow'), 'text') : ''}</div></section></div>
- <p class="hint">Scroll down for all ten categories. Click a category to search or filter swaps. Use + for up to six rows each.</p>`
+ <p class="hint">Click a category to filter, use the arrows to swap, or select + to add another row.</p>`
   $('.reels').scrollTop = scroll
+  if (
+    p.rows.length === groups.length &&
+    window.scrollY &&
+    window.innerWidth >= 1011
+  )
+    window.scrollTo(0, 0)
   $('#jump').onchange = (e) => {
     if (e.target.value === '') return
     const i = p.rows.findIndex((r) => r.group === +e.target.value)
     const el = $('[data-row="' + i + '"]')
-    $('.reels').scrollTop = el.offsetTop - $('.reels').offsetTop
+    $('.reels').scrollTop = el.offsetTop
     el.querySelector('.center').focus({ preventScroll: true })
     e.target.value = ''
   }
@@ -740,24 +746,6 @@ document.addEventListener('keydown', (e) => {
     move(e.target, e.key === 'ArrowLeft' ? -1 : 1)
   }
 })
-let last = 0,
-  delta = 0
-main.addEventListener(
-  'wheel',
-  (e) => {
-    const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0)
-    if (!dx || !e.target.closest('.reel')) return
-    e.preventDefault()
-    if (Date.now() - last < 250) return
-    delta += dx
-    if (Math.abs(delta) >= 18) {
-      move(e.target, delta)
-      last = Date.now()
-      delta = 0
-    }
-  },
-  { passive: false },
-)
 let touch
 main.addEventListener('touchstart', (e) => (touch = e.touches[0].clientX), {
   passive: true,

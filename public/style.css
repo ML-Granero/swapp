@@ -880,7 +880,7 @@ td:first-child {
   scrollbar-color: #92b29a #f1f6ef;
   scrollbar-width: thin;
   scrollbar-gutter: stable;
-  overscroll-behavior-y: contain;
+  overscroll-behavior-y: auto;
 }
 .option,
 .center {
@@ -945,4 +945,195 @@ td:first-child {
 .portion-error {
   margin: 10px 0;
   line-height: 1.4;
+}
+
+/* Keep the ten standard rows aligned in one desktop viewport. */
+@media (min-width: 1011px) {
+  body:has(.picker) {
+    --topbar: clamp(52px, 7vh, 72px);
+    --title: clamp(64px, 9.5vh, 100px);
+    --foot: 32px;
+  }
+  body:has(.picker) nav {
+    height: var(--topbar);
+  }
+  main:has(.picker) .heading {
+    height: var(--title);
+    margin: 0;
+  }
+  main:has(.picker) h1 {
+    font-size: clamp(26px, 3.6vh, 38px);
+  }
+  main:has(.picker) .heading p {
+    margin: 0;
+    font-size: 14px;
+  }
+  main:has(.picker) .layout {
+    align-items: stretch;
+    min-height: 0;
+    height: clamp(
+      500px,
+      calc(100dvh - var(--topbar) - var(--title) - var(--foot) - 1px),
+      895px
+    );
+  }
+  .picker,
+  .picker + .summary {
+    min-height: 0;
+    padding: clamp(12px, 1.9vh, 24px) clamp(14px, 1.55vw, 24px);
+  }
+  .picker h2,
+  .picker + .summary h2 {
+    font-size: 21px;
+  }
+  .picker .outline,
+  .picker .primary,
+  #jump {
+    font-size: 14px;
+    padding: 7px 12px;
+  }
+  .picker:not(:has(.reel:nth-child(11))) #jump {
+    display: none;
+  }
+  .columns {
+    margin: 7px 0 4px;
+  }
+  .reels {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    display: grid;
+    grid-auto-rows: calc(100% / var(--rows));
+    scrollbar-gutter: auto;
+  }
+  .reel {
+    margin: 0;
+    min-height: 0;
+    grid-template-rows: 100%;
+  }
+  .reel,
+  .columns {
+    grid-template-columns: 1.12fr 22px 1.1fr 1.88fr 1.1fr 22px 28px 24px;
+    gap: 4px;
+  }
+  .reel .center,
+  .reel .option {
+    height: calc(100% - 4px);
+    padding: 0 4px;
+    line-height: 1.1;
+    border-radius: 8px;
+    font-size: clamp(12px, 1vw, 15px);
+  }
+  .reel .center span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: space-between;
+    flex: 1;
+  }
+  .reel .center small {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 650;
+    flex-shrink: 0;
+  }
+  .reel .selected {
+    padding: 0 9px;
+  }
+  .reel img {
+    width: clamp(22px, 3.6vh, 36px);
+    height: clamp(22px, 3.6vh, 36px);
+  }
+  .reel .browse {
+    padding: 0;
+    line-height: 1.1;
+  }
+  .picker .bottom {
+    padding-top: 9px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+  }
+  .picker .bottom > .line {
+    display: contents;
+  }
+  .picker .bottom .outline {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .picker .bottom .tip,
+  .picker .portion-error {
+    margin: 0;
+    padding: 7px 9px;
+    font-size: 13px;
+    line-height: 1.25;
+    grid-column: 2;
+  }
+  .picker + .summary .counter {
+    margin: clamp(11px, 2.4vh, 28px) 0;
+  }
+  .picker + .summary .tip .text {
+    margin-bottom: 0;
+  }
+  main:has(.picker) .hint {
+    display: none;
+  }
+  body:has(.picker) footer {
+    height: var(--foot);
+    margin: 0 auto;
+    padding: 0;
+    font-size: 12px;
+  }
+}
+@media (min-width: 1011px) and (max-height: 760px) {
+  .picker + .summary .counter {
+    margin: 12px 0;
+  }
+  .picker + .summary .tip {
+    padding: 10px;
+  }
+  .picker + .summary > p {
+    font-size: 13px;
+  }
+  .reel .browse small {
+    display: none;
+  }
+  .arrow {
+    padding: 4px 0;
+  }
+  .picker .bottom .tip,
+  .picker .portion-error {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+  .picker .bottom {
+    gap: 6px;
+    padding-top: 5px;
+  }
+  .reel img {
+    width: 21px;
+    height: 21px;
+  }
+}
+@media (min-width: 1011px) and (max-width: 1160px) {
+  .reel .option img {
+    display: none;
+  }
+  .reel .selected {
+    padding: 0 4px;
+  }
+  .reel .selected img {
+    display: none;
+  }
+  .reel .center small {
+    font-size: 11px;
+  }
+  .reel .browse {
+    font-size: 11px;
+  }
+  .picker .bottom .outline,
+  .picker .primary {
+    padding: 7px;
+  }
 }

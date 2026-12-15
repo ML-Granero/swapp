@@ -9,7 +9,7 @@ Plan one plate or up to four meals. Pick individual ingredients and see how ever
 Run `npm start` with Node.js 22.9 or later. Open [localhost:3000](http://127.0.0.1:3000). No dependencies or API keys are needed for the illustrated ingredient library. Run `npm test` for the unit and HTTP tests.
 
 1. Set targets and choose **Save and plan**, or choose **Try an example** for a filled lunch.
-2. Click the center to search, select a neighboring ingredient, scroll horizontally or use the arrow keys. Only the center column counts. Add up to six rows per category with **+**.
+2. Click the center to search, select a neighboring ingredient, click the arrows or use the arrow keys. Only the center column counts. Add up to six rows per category with **+**.
 3. Select a portion to see its weighing instructions, edit serving limits, lock a quantity or return to automatic balancing. A lock fixes the ingredient and portion until you unlock or clear it.
 4. Log a plate, then check **Day** or **Review day**. Reopen a logged meal to edit it in place. **Start over** clears the session.
 
@@ -50,7 +50,7 @@ Live lookup sends the ingredient name to the server and a catalog query and ID t
 
 ## Ingredient library
 
-The ten rows cover meat, fish and seafood, eggs and dairy, vegetables, fruit, legumes, rice and grains, bread, oils and drinks. Use **Jump to** to reach a row. Click its category name to search or restrict swaps to a subgroup. Select **All subgroups** and pick a new ingredient to remove the filter.
+The ten rows cover meat, fish and seafood, eggs and dairy, vegetables, fruit, legumes, rice and grains, bread, oils and drinks. All ten rows fit on a standard desktop. When you add duplicate rows, use **Jump to** or scroll vertically. Trackpad and wheel scrolling never swap ingredients. Click its category name to search or restrict swaps to a subgroup. Select **All subgroups** and pick a new ingredient to remove the filter.
 
 The catalog contains 527 entries from [USDA FoodData Central, SR Legacy](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip) and one illustrative pie dough. Counts include different preparations and cuts. Each USDA entry links to its source. The nutrition vector uses USDA nutrient IDs 1008, 1003, 1005 and 1004 in that order. Weight entries use 100 g of edible material. Counted units use the weight in the description. For drinks and oils we scale the USDA portion weight using approximate kitchen volumes of 240 ml per cup, 30 ml per fluid ounce, 15 ml per tablespoon and 5 ml per teaspoon. The serving ranges are editable planning choices. Recipe suggestions and complete coverage of every local variety are outside this version.
 
