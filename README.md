@@ -1,10 +1,28 @@
 # Swapp · Food in check
 
-Plan one plate or up to four meals. Pick individual ingredients and see how everyday portions change your calories, protein, carbs and fat.
+**Same goals. More variety.**
+
+You know your calorie and macro targets. But chicken and rice again? Swapp helps you vary what you eat while staying close to your goals for calories, protein, carbs and fat.
+
+[Open Swapp](https://swapp-rho.vercel.app/) · [Try the nutrition calculator](https://swapp-rho.vercel.app/#calculator)
+
+### What could I swap in for lunch?
+
+Start with your targets for one plate or up to four meals. Try salmon and potatoes in place of chicken and rice. Swapp suggests portions and shows how close you are to each target. If you already like a meal, use **Lock meal** to explore similar ingredients and compare each swap with the original.
+
+### What can I eat with what’s in my fridge?
+
+Say you have yogurt, a banana and some granola. Enter the amounts in the **Nutrition calculator** to see the calories and macros. Change the quantity of granola and watch the totals update.
+
+Already had a protein bar or an alfajor? Choose **Outside meals** and enter the nutrition label and how much you ate. In a whole-day plan, Swapp adjusts the remaining meals while keeping logged meals and locked portions fixed.
+
+Swapp is open source and runs without an account. Nutrition values are estimates for adults 18+.
+
+Vibe coded by [lauraishuman.com](https://lauraishuman.com).
 
 ![Swapp desktop meal picker](docs/planner.png)
 
-## Try it
+## Run Swapp locally
 
 Run `npm start` with Node.js 22.9 or later. Open [localhost:3000](http://127.0.0.1:3000). No dependencies or API keys are needed for the illustrated ingredient library. Run `npm test` for the unit and HTTP tests.
 
