@@ -24,7 +24,7 @@ export default {
   'Start with your meal or daily targets. Try salmon and potatoes in place of chicken and rice. Swapp suggests portions and shows how close you are to each target. Lock what you want to keep and let the rest adjust.':
     'Ingresá tus objetivos diarios o por comida. Probá reemplazar el pollo y el arroz por salmón y papas. Swapp te sugiere porciones y te muestra cuánto te falta para llegar a cada objetivo. Fijá lo que quieras mantener y dejá que el resto se ajuste.',
   'What’s the nutritional value of the ingredients in my fridge?':
-    '¿Qué aporte nutricional me dan los ingredientes que tengo en la heladera?',
+    '¿Qué aporte me dan los ingredientes que tengo en la heladera?',
   'Got yogurt, a banana and some granola? Enter the amounts you have to see the calories and macros. Change a portion to see how much fits your plan.':
     '¿Tenés yogur, una banana y granola? Ingresá las cantidades para ver las calorías y los macros. Ajustá las porciones para ver cuánto se adapta a tu plan.',
   'For adults 18+. Nutrition values are estimates. Check packaged foods against their labels.':
