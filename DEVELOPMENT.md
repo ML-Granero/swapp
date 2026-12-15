@@ -29,3 +29,9 @@ Powered by [fatsecret Platform API](https://platform.fatsecret.com/).
 The nutrition vector uses USDA nutrient IDs 1008, 1003, 1005 and 1004 in that order. Weight entries use 100 g of edible material. Counted units use the weight in the description. For milk, kefir and oils we scale the USDA portion weight using approximate kitchen volumes of 240 ml per cup, 30 ml per fluid ounce, 15 ml per tablespoon and 5 ml per teaspoon.
 
 Swapp subtracts logged totals for each nutrient, reserves minimums and locked quantities, then distributes the remaining budget across open meals by weight. A single ingredient prioritizes its dominant macro by energy. Multiple ingredients use a bounded discrete search to reduce relative errors, with a penalty for overshooting. For a multi-ingredient plate, Swapp checks all serving combinations except the widest range, where a binary search finds the best remaining portion. If the other ranges produce more than 20,000 combinations, a faster approximate search takes over. Locked amounts stay fixed. The planner can only reproduce calculator portions inside the configured ranges and steps. Quantities change in practical increments. Each counter compares unrounded values and reports rounded differences. The app only declares a match when all four goals match within numerical precision.
+
+## Changelog
+
+Record user-facing features, improvements and major bug fixes in [CHANGELOG.md](CHANGELOG.md). Group entries under full calendar dates such as December 15, 2026, newest first. Omit timestamps. Use “we” and “you” for features and improvements. Describe bugs and their fixes in the third person.
+
+Run `node scripts/changelog.js` to refresh the public page and commit both files. Verify them with `node scripts/changelog.js --check`.
