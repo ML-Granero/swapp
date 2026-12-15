@@ -992,7 +992,7 @@ td:first-child {
     font-size: 14px;
     padding: 7px 12px;
   }
-  .picker:not(:has(.reel:nth-child(11))) #jump {
+  .picker:not(:has(.reel:nth-child(12))) #jump {
     display: none;
   }
   .columns {
@@ -1282,5 +1282,51 @@ td:first-child {
   .calcEmpty img {
     width: 22px;
     height: 22px;
+  }
+}
+
+.about h3 {
+  font-size: clamp(23px, 3vw, 31px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 0 0 12px;
+}
+.about section {
+  min-height: 0;
+  background: var(--light);
+  border: 0;
+  box-shadow: none;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.about h4 {
+  margin: 0;
+  font-size: 17px;
+}
+.about section p {
+  margin: 5px 0 10px;
+}
+.about button {
+  padding: 0;
+  color: var(--green);
+}
+@media (max-width: 1190px) {
+  nav .tag {
+    display: none;
+  }
+  nav .brand {
+    margin-right: auto;
+  }
+}
+@media (min-width: 821px) and (max-width: 1010px) {
+  nav {
+    gap: 3px;
+  }
+  nav button,
+  nav .mode,
+  nav .outline {
+    font-size: 13px;
+    padding: 8px;
   }
 }

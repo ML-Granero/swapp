@@ -119,7 +119,7 @@ test('small excesses stay lime, larger ones turn yellow then orange, never error
 import { search, groups, migrate } from '../public/foods.js'
 import { existsSync } from 'node:fs'
 test('each family is searchable, with unique names, complete macros and illustrations', () => {
-  assert.equal(groups.length, 10)
+  assert.equal(groups.length, 11)
   assert.equal(new Set(foods.map((f) => f.name)).size, foods.length)
   for (const [i, f] of foods.entries()) {
     assert.ok(search(f.group, f.family, f.name).includes(i))
@@ -150,7 +150,7 @@ test('old sessions retain fixed quantities and split the former protein group', 
   }
   migrate(p)
   migrate(p)
-  assert.equal(p.rows.length, 10)
+  assert.equal(p.rows.length, groups.length)
   assert.deepEqual(
     p.rows.filter((r) => r.lock).map((r) => r.food.name),
     ['Chicken', 'Salmon', 'Eggs', 'Black beans'],
@@ -216,4 +216,42 @@ test('manual chicken lock previews the balanced lunch and preserves calculator q
     total(p).map((v) => formatNutrition(v)),
     ['616.86', '83.42', '25.31', '19.06'],
   )
+})
+test('saved dairy moves out of drinks without changing portions or locks', () => {
+  const milk = foods.find((f) => f.name === 'Milk')
+  const p = {
+    rows: Array.from({ length: 10 }, (_, group) => ({ group, food: null })),
+  }
+  p.rows[9] = {
+    group: 9,
+    family: 'Dairy',
+    food: { ...milk, group: 9, family: 'Dairy' },
+    q: 225,
+    lock: true,
+  }
+  const before = total(p)
+  migrate(p)
+  migrate(p)
+  assert.deepEqual(total(p), before)
+  assert.equal(p.rows.length, groups.length)
+  assert.equal(p.rows[2].food.name, 'Milk')
+  assert.equal(p.rows[2].lock, true)
+  assert.equal(p.rows[2].q, 225)
+  assert.equal(p.rows[9].food, null)
+  assert.equal(p.rows[10].group, 10)
+  assert.ok(search(9, '', 'Almond milk').length)
+})
+test('new foods have USDA data and appear in their intended categories', () => {
+  for (const [group, query, name] of [
+    [2, 'whey protein powder', 'Whey protein powder'],
+    [5, 'soy protein powder', 'Soy protein powder'],
+    [6, 'granola', 'Granola'],
+    [10, 'almendras', 'Almonds'],
+    [10, 'nueces', 'Walnuts'],
+    [10, 'chia', 'Chia seeds'],
+  ]) {
+    const food = foods[search(group, '', query)[0]]
+    assert.equal(food.name, name)
+    assert.ok(food.fdc)
+  }
 })

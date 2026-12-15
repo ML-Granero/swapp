@@ -10,6 +10,7 @@ export const groups = [
   'Bread',
   'Oils',
   'Drinks',
+  'Nuts & seeds',
 ]
 export const foods = catalog.map(
   ([
@@ -91,10 +92,12 @@ export function search(group = -1, family = '', query = '') {
   return matches
 }
 export function migrate(p) {
-  if (p.rows.some((r) => r.group >= 5)) return
+  if (p.rows.some((r) => r.group === 10)) return
   const rows = p.rows.filter((r) => r.food)
   for (const r of rows) {
     const match = foods.find((f) => f.name === r.food.name)
+    if (!match) continue
+    if (r.group !== match.group) delete r.family
     r.group = match.group
     r.food = { ...r.food, group: r.group, family: match.family }
   }

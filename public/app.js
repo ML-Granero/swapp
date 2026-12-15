@@ -71,6 +71,26 @@ function modal(title, body) {
     body
   if (!dialog.open) dialog.showModal()
 }
+function about() {
+  modal(
+    'About this app',
+    `<div class="about">
+    <h3>Same goals. More variety.</h3>
+    <p>You’ve got a plan for calories, protein, carbs and fat. But chicken and rice again? Swapp helps you try new combinations without doing the portion math from scratch.</p>
+    <section>
+      <h4>What could I swap in for lunch?</h4>
+      <p>Start with your meal or daily targets. Try salmon and potatoes in place of chicken and rice. Swapp suggests portions and shows how close you are to each target. Lock what you want to keep and let the rest adjust.</p>
+      ${btn('openMode planner', 'Meal planner ' + icon('arrow'), 'text')}
+    </section>
+    <section>
+      <h4>What’s in the food I have on hand?</h4>
+      <p>Got yogurt, a banana and some granola? Enter the amounts you have to see the calories and macros. Change a portion to see how much fits your plan.</p>
+      ${btn('openMode calculator', 'Nutrition calculator ' + icon('arrow'), 'text')}
+    </section>
+    <small>For adults 18+. Nutrition values are estimates. Check packaged foods against their labels.</small>
+  </div>`,
+  )
+}
 function guide() {
   modal(
     'How Swapp divides a day',
@@ -598,6 +618,12 @@ function act(action) {
     return calc.action(a === 'reset' ? 'calcReset' : a, b)
   }
   switch (a) {
+    case 'about':
+      return about()
+    case 'openMode':
+      dialog.close()
+      location.hash = b
+      return
     case 'guide':
       return guide()
     case 'close':
