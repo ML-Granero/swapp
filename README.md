@@ -22,6 +22,10 @@ Vibe coded by [lauraishuman.com](https://lauraishuman.com).
 
 ![Swapp desktop meal picker](docs/planner.png)
 
+## Feedback
+
+[Report a bug or suggest an idea](https://github.com/ML-Granero/swapp/issues/new/choose) or [browse existing issues](https://github.com/ML-Granero/swapp/issues). Sign in to GitHub to post. Issues are public, so please use sample data and keep personal health information out of reports and screenshots.
+
 ## Run Swapp locally
 
 Run `npm start` with Node.js 22.9 or later. Open [localhost:3000](http://127.0.0.1:3000). No dependencies or API keys are needed for the illustrated ingredient library. Run `npm test` for the unit and HTTP tests.

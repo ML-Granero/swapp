@@ -1481,3 +1481,8 @@ td:first-child {
     max-height: 108px;
   }
 }
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
