@@ -39,8 +39,8 @@ export default {
   'Flexible range': 'Rango flexible',
   'At 2,000 kcal': 'Con 2.000 kcal',
   'Reading the bars': 'Cómo leer las barras',
-  'Green means within target. For amounts over target, lime means a small difference, yellow a moderate one and orange a larger one. You can log all three. Red marks an error you need to fix.':
-    'El verde indica que estás dentro del objetivo. Si te pasás, el verde lima marca una diferencia pequeña, el amarillo una moderada y el naranja una mayor. Podés registrar las tres. El rojo indica un error que tenés que corregir.',
+  'Each bar tracks your progress and shows whether you’re slightly, moderately or well over your target. The numbers show how many calories or grams you have left or how far over you are.':
+    'Cada barra muestra tu progreso y, si superás el objetivo, indica si el exceso es leve, moderado o alto. Los números te dicen cuántas calorías o gramos te faltan o cuánto te pasaste.',
   'A 500 kcal snack can fit your day. It uses 25% of a 2,000 kcal plan. To make it smaller, try 200 kcal and split the other 300 across open meals. Keep a larger snack if it suits you.':
     'Una merienda de 500 kcal representa el 25% de un plan de 2.000 kcal. Si preferís algo más liviano, probá con 200 kcal y repartí las otras 300 entre las comidas pendientes. Elegí lo que mejor se adapte a vos.',
   'Swapp subtracts logged meals and reserves locked portions and minimum servings. Other portions can change as you plan. Only the centered ingredients count. All four targets must match for a full match.':
