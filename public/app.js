@@ -12,7 +12,8 @@ import {
   values,
   refresh,
   guidance,
-  allocate,
+  mealTarget,
+  rankedSwaps,
   proteinBudget,
   previewLock,
   formatNutrition as fmt,
@@ -58,7 +59,9 @@ function save() {
   try {
     if (
       session &&
-      !session.plates.some((p) => active(p).some((r) => r.food.source))
+      !session.plates.some((p) =>
+        [...p.rows, ...(p.original || [])].some((r) => r.food?.source),
+      )
     )
       sessionStorage.setItem(key, JSON.stringify(session))
     else sessionStorage.removeItem(key)
@@ -275,7 +278,54 @@ function blocked(food, r, q = food.min) {
   )
   return true
 }
+function choices(original) {
+  return rankedSwaps(
+    original,
+    search(original.group, original.family).map((k) => foods[k]),
+  )
+}
+function swapReel(r, i, p) {
+  if (!r.food) return ''
+  const options = choices(p.original[i])
+  const j = options.findIndex((x) => x.food.name === r.food.name)
+  const side = (d, arrow) => {
+    const x = options[j + d]
+    const label = x
+      ? x.food.name + ' · ' + portion(x.food, x.q)
+      : d < 0
+        ? 'Original'
+        : 'End'
+    return btn(
+      'swap ' + i + ' ' + (j + d),
+      arrow ? (d < 0 ? '‹' : '›') : x ? img(x.food.icon) + x.food.name : label,
+      arrow ? 'arrow' : 'option',
+      label,
+      x ? '' : 'disabled',
+    )
+  }
+  return `<div class="reel" data-row="${i}"><div class="category">${groups[r.group]}</div>
+ ${side(-1, true)}${side(-1, false)}
+ ${btn('portion ' + i, img(r.food.icon) + '<span>' + r.food.name + '<small>' + portion(r.food, r.q) + '</small></span>', 'center selected')}
+ ${side(1, false)}${side(1, true)}
+ <small class="rank">${j ? '#' + j : 'Base'}</small></div>`
+}
+function swapSummary(p, t) {
+  const base = total({ rows: p.original })
+  const delta = t.map((v, i) => v - base[i])
+  const change = delta
+    .map(
+      (v, i) =>
+        (v > 1e-7 ? '+' : v < -1e-7 ? '−' : '') +
+        fmt(Math.abs(v) < 1e-7 ? 0 : Math.abs(v)) +
+        ' ' +
+        units[i] +
+        (i ? ' ' + names[i].toLowerCase() : ''),
+    )
+    .join(' · ')
+  return `<div class="swapInfo"><b>Original meal</b><p>${metrics(base)}</p><b>Change from original</b><p aria-live="polite">${change}</p></div>`
+}
 function reel(r, i, p) {
+  if (p.original) return swapReel(r, i, p)
   const options = search(r.group, r.family),
     j = options.findIndex((k) => foods[k].name === r.food?.name)
   const at = (d) =>
@@ -321,8 +371,8 @@ function draw() {
   const scroll = $('.reels')?.scrollTop || 0
   const { plates, goal, day, index } = session,
     p = current(),
-    targets = refresh(session),
-    target = p.logged && p.loggedTarget ? p.loggedTarget : targets[index]
+    target = mealTarget(session)
+  refresh(session)
   const t = total(p),
     all = sum(plates.map(total)),
     daily = day && tab === 'day'
@@ -362,12 +412,25 @@ function draw() {
           : active(p).length
             ? 'Select a center tile to change the portion or check how to weigh it.'
             : 'Choose a center tile or click a food to start. Only the center column counts.'
-  main.innerHTML = `<div class="line heading"><div><h1>${p.logged ? 'Review' : 'Build'} ${meals[p.id].toLowerCase()}</h1><p>${p.logged ? 'Logged' : 'On plate'} · ${metrics(t)}</p></div><div class="switch mealTabs">${plates.map((m, i) => btn('meal ' + i, (m.logged ? '✓ ' : '') + meals[m.id], i === index ? 'active' : '')).join('')}</div></div>
- <div class="layout"><section class="picker"><div class="line"><h2>Ingredients</h2><select id="jump" aria-label="Jump to category"><option value="">Jump to…</option>${groups.map((name, g) => '<option value="' + g + '">' + name + '</option>').join('')}</select>${btn('facts', 'Nutrition by ingredient', 'outline', '', active(p).length ? '' : 'disabled')}</div>
- <div class="columns"><span>Category</span><span>On your plate</span><span>Lock</span></div>
- <div class="reels" style="--rows:${groups.length}">${p.rows.map((r, i) => reel(r, i, p)).join('')}</div>
- <div class="bottom"><p class="tip ${warnings.length ? gradeForGap : size === 'larger' ? 'warn' : ''}" role="status">${msg}</p>
- <div class="line">${btn('edit', icon('sliders') + ' Edit targets', 'outline')}${btn('log', (p.logged ? 'Edit' : 'Log') + ' ' + meals[p.id].toLowerCase() + (p.logged ? '' : icon('arrow')), 'primary', '', active(p).length ? '' : 'disabled')}</div></div></section>
+  const swapping = !!p.original
+  const controls = p.logged
+    ? ''
+    : swapping
+      ? btn('restoreMeal', 'Restore original', 'outline')
+      : btn(
+          'lockMeal',
+          icon('lock') + ' Lock meal',
+          'outline',
+          'Lock meal to rank swaps',
+          active(p).length ? '' : 'disabled',
+        )
+  main.innerHTML = `<div class="line heading"><div><h1>${swapping ? 'Swap' : p.logged ? 'Review' : 'Build'} ${meals[p.id].toLowerCase()}</h1><p>${p.logged ? 'Logged' : 'On plate'} · ${metrics(t)}</p></div><div class="switch mealTabs">${plates.map((m, i) => btn('meal ' + i, (m.logged ? '✓ ' : '') + meals[m.id], i === index ? 'active' : '')).join('')}</div></div>
+ <div class="layout"><section class="picker"><div class="line"><h2>${swapping ? 'Ranked swaps' : 'Ingredients'}</h2>${controls}<select id="jump"  aria-label="Jump to category"><option value="">Jump to…</option>${groups.map((name, g) => (swapping && !active(p).some((r) => r.group === g) ? '' : '<option value="' + g + '">' + name + '</option>')).join('')}</select>${btn('facts', 'Nutrition by ingredient', 'outline', '', active(p).length ? '' : 'disabled')}</div>
+ ${swapping ? '<div class="swapGuide">Move right for the closest swap first. Ranked by protein, then carbs, then fat.</div>' : ''}
+ <div class="columns"><span>Category</span><span>On your plate</span><span>${swapping ? 'Rank' : 'Lock'}</span></div>
+ <div class="reels ${swapping ? 'ranked' : ''}" style="--rows:${groups.length}">${p.rows.map((r, i) => reel(r, i, p)).join('')}</div>${swapping ? swapSummary(p, t) : ''}
+ <div class="bottom"><p class="tip ${warnings.length ? gradeForGap : !swapping && size === 'larger' ? 'warn' : ''}" role="status">${swapping && !warnings.length ? 'Choose “Keep swaps” to save these portions or log the plate now.' : msg}</p>
+ <div class="line">${swapping ? btn('keepMeal', 'Keep swaps', 'primary') : btn('edit', icon('sliders') + ' Edit targets', 'outline')}${btn('log', (p.logged ? 'Edit' : 'Log') + ' ' + meals[p.id].toLowerCase() + (p.logged ? '' : icon('arrow')), 'primary', '', active(p).length ? '' : 'disabled')}</div></div></section>
  <section class="summary"><div class="line"><h2>${daily ? 'Day forecast' : p.logged ? 'Logged plate' : 'Plate totals'}</h2>${day ? `<div class="switch">${btn('view meal', 'Meal', !daily ? 'on' : '')}${btn('view day', 'Day', daily ? 'on' : '')}</div>` : ''}</div>
  <p>${daily ? 'All planned and logged ingredients' : p.logged ? 'Amounts saved for this meal' : 'Compared with your ' + meals[p.id].toLowerCase() + ' targets'}</p>
  <div aria-live="polite">${counters(preview, limit)}</div>
@@ -382,7 +445,10 @@ function draw() {
     window.scrollTo(0, 0)
   $('#jump').onchange = (e) => {
     if (e.target.value === '') return
-    const i = p.rows.findIndex((r) => r.group === +e.target.value)
+    const i = p.rows.findIndex(
+      (r) => r.group === +e.target.value && (!p.original || r.food),
+    )
+    if (i < 0) return
     const el = $('[data-row="' + i + '"]')
     $('.reels').scrollTop = el.offsetTop
     el.querySelector('.center').focus({ preventScroll: true })
@@ -478,14 +544,14 @@ function detail(i, info = false) {
     `<div class="item">${img(f.icon)}<p>${f.note}.</p></div>
  <p>Example range · ${portion(f, f.min)} to ${portion(f, f.max)}<br>Adjust in steps of ${portion(f, f.step)}.</p>
  ${
-   r && !p.logged
+   r && !p.logged && !p.original
      ? `<label class="line">Portion (${f.unit === 'eighth' ? 'eighths of a sheet' : f.unit})<input type="number" required id="qty" min="${f.min}" max="${f.max}" step="${f.step}" value="${r.q}"></label>
  <details><summary>Adjust serving limits</summary><label>Minimum <input required id="min" type="number" min="${f.step}" max="${f.max}" step="${f.step}" value="${f.min}"></label>
  <label>Maximum <input required id="max" type="number" min="${f.step}" max="${f.unit === 'g' || f.unit === 'ml' ? 1000 : f.unit === 'eighth' ? 8 : 12}" step="${f.step}" value="${f.max}"></label></details>`
      : ''
  }
  <p class="small">${f.source ? 'FatSecret' : f.fdc ? '<a href="https://fdc.nal.usda.gov/food-details/' + f.fdc + '/nutrients" target="_blank" rel="noopener">USDA FoodData Central · ' + f.fdc + ' ↗</a>' : 'Example values'}</p><p id="nutrition"></p><div id="provider"></div><p id="lockNotice" role="status" hidden></p>
- ${r && !p.logged ? `<div class="line">${btn('auto ' + i, 'Auto balance', 'outline')}${btn('saveQty ' + i, icon('lock') + ' Save and lock', 'primary')}</div>` : info ? btn('back', 'Back to library', 'outline') : ''}`,
+ ${r && !p.logged && !p.original ? `<div class="line">${btn('auto ' + i, 'Auto balance', 'outline')}${btn('saveQty ' + i, icon('lock') + ' Save and lock', 'primary')}</div>` : info ? btn('back', 'Back to library', 'outline') : ''}`,
   )
   function preview() {
     const q = $('#qty') ? +$('#qty').value : (r?.q ?? f.min)
@@ -517,6 +583,7 @@ function detail(i, info = false) {
   if (
     r &&
     !p.logged &&
+    !p.original &&
     f.unit === 'g' &&
     providerAvailable &&
     [
@@ -612,7 +679,7 @@ function table(items) {
 }
 function overview() {
   const { plates, goal } = session,
-    targets = allocate(session)
+    targets = plates.map((_, i) => mealTarget(session, i))
   modal(
     'Review day',
     `<p>Logged meals and current selections</p>${table([...plates.map((p) => [meals[p.id] + (p.logged ? ' ✓' : ''), total(p)]), ['Total', sum(plates.map(total))], ['Goal', goal]])}
@@ -744,12 +811,34 @@ function act(action) {
       if (a === 'select') r.family = family
       pick(r, Number(c))
       break
+    case 'lockMeal':
+      if (p.logged || p.original || !active(p).length) return
+      p.original = structuredClone(p.rows)
+      for (const item of active(p)) item.lock = true
+      tab = 'meal'
+      $('.reels').scrollTop = 0
+      break
+    case 'swap': {
+      if (!p.original || !r.food) return
+      const choice = choices(p.original[i])[Number(c)]
+      if (!choice) return
+      Object.assign(r, { food: choice.food, q: choice.q, lock: true })
+      break
+    }
+    case 'restoreMeal':
+      p.rows = p.original
+      delete p.original
+      break
+    case 'keepMeal':
+      delete p.original
+      break
     case 'lock':
       r.lock = !r.lock
       break
     case 'log':
+      delete p.original
       $('.reels').scrollTop = 0
-      if (!p.logged) p.loggedTarget = allocate(session)[session.index]
+      if (!p.logged) p.loggedTarget = mealTarget(session)
       p.logged = !p.logged
       if (p.logged) {
         const next = session.plates.findIndex(

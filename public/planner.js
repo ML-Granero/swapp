@@ -187,7 +187,7 @@ export function proteinBudget(session) {
     ? sum(plates.filter((p) => p !== plate).map(minimum))[1]
     : 0
   const limit = Math.min(
-    allocate(session)[index][1],
+    mealTarget(session, index)[1],
     Math.max(0, goal[1] - others),
   )
   function conflict(food, replace = null, quantity = food.min) {
@@ -213,4 +213,45 @@ export function previewLock(session, index, quantity) {
   Object.assign(plate.rows[index], { q: quantity, lock: true })
   refresh(draft)
   return { ...issue, totals: total(plate) }
+}
+
+// A meal's own minimum is a constraint for the optimizer, never its goal.
+// Reserve the other meals as usual so their locks and logs still matter.
+export function mealTarget(session, index = session.index) {
+  const p = session.plates[index]
+  if (p.logged && p.loggedTarget) return p.loggedTarget
+  const plates = session.plates.slice()
+  plates[index] = { ...p, logged: false, rows: [] }
+  return allocate({ ...session, plates })[index]
+}
+
+const priority = [1, 2, 3, 0]
+function compare(a, b) {
+  for (const k of priority) {
+    const diff = a.error[k] - b.error[k]
+    if (Math.abs(diff) > 1e-9) return diff
+  }
+  return 0
+}
+// Keep the original at position zero. Each row is anchored independently
+// so swapping another ingredient never changes the order under the cursor.
+export function rankedSwaps(original, candidates) {
+  const goal = values(original)
+  const alternatives = candidates
+    .filter(
+      (f) => f.group === original.food.group && f.name !== original.food.name,
+    )
+    .map((food) => {
+      let best
+      for (let q = food.min; q <= food.max + 1e-9; q += food.step) {
+        const error = values({ food }, q).map((v, k) => Math.abs(v - goal[k]))
+        const option = { food, q, error }
+        if (!best || compare(option, best) < 0) best = option
+      }
+      return best
+    })
+  alternatives.sort(
+    (a, b) => compare(a, b) || a.food.name.localeCompare(b.food.name),
+  )
+  return [original, ...alternatives]
 }

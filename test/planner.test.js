@@ -269,3 +269,55 @@ test('old drinks disappear while a locked nut portion survives the row change', 
   assert.equal(p.rows[9].lock, true)
   assert.ok(!groups.includes('Drinks'))
 })
+
+import { mealTarget, rankedSwaps } from '../public/planner.js'
+test('a locked lunch reserves the actual macros but cannot redefine its own goals', () => {
+  const s = plan()
+  s.index = 1
+  s.goal = [1650, 120, 80, 50]
+  const p = s.plates[1]
+  for (const [name, q] of [
+    ['Chicken', 250],
+    ['Raw broccoli', 150],
+    ['Brown rice', 60],
+    ['Olive oil', 10],
+  ])
+    add(p, name, q, true)
+  const reserved = refresh(s)
+  assert.deepEqual(reserved[1], total(p))
+  assert.deepEqual(mealTarget(s), [495, 36, 24, 15])
+  assert.equal(proteinBudget(s).limit, 36)
+  assert.ok(mealTarget(s, 3)[1] < 42)
+  p.loggedTarget = mealTarget(s)
+  p.logged = true
+  assert.deepEqual(mealTarget(s), [495, 36, 24, 15])
+  assert.ok(mealTarget(s, 0)[1] < 30)
+})
+test('compatible swaps use feasible amounts and protein, carbohydrate, fat, calorie priority', () => {
+  const food = (name, values) => ({
+    name,
+    values,
+    group: 0,
+    min: 50,
+    max: 150,
+    step: 25,
+    basis: 100,
+  })
+  const original = { food: food('base', [120, 10, 20, 5]), q: 100 }
+  const choices = rankedSwaps(original, [
+    food('protein off', [120, 13, 20, 5]),
+    food('carbs off', [120, 10, 21, 5]),
+    food('fat off', [120, 10, 20, 8]),
+    food('energy off', [140, 10, 20, 5]),
+    food('exact', [240, 20, 40, 10]),
+    { ...original.food, group: 1, name: 'other' },
+    original.food,
+  ])
+  assert.deepEqual(
+    choices.map((r) => r.food.name),
+    ['base', 'exact', 'energy off', 'fat off', 'carbs off', 'protein off'],
+  )
+  assert.equal(choices[1].q, 50)
+  assert.equal(choices[5].q, 75)
+  assert.equal(original.q, 100)
+})
