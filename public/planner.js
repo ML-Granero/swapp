@@ -202,3 +202,15 @@ export function proteinBudget(session) {
   }
   return { floor, limit, conflict }
 }
+
+// Preview the same rebalancing that follows a deliberate over-budget lock.
+export function previewLock(session, index, quantity) {
+  const row = session.plates[session.index].rows[index]
+  const issue = proteinBudget(session).conflict(row.food, row, quantity)
+  if (!issue) return null
+  const draft = structuredClone(session)
+  const plate = draft.plates[draft.index]
+  Object.assign(plate.rows[index], { q: quantity, lock: true })
+  refresh(draft)
+  return { ...issue, totals: total(plate) }
+}

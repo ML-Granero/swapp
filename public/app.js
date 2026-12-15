@@ -14,6 +14,7 @@ import {
   guidance,
   allocate,
   proteinBudget,
+  previewLock,
   formatNutrition as fmt,
 } from './planner.js'
 import { icon } from './icons.js'
@@ -446,12 +447,12 @@ function detail(i, info = false) {
  <p>Example range · ${portion(f, f.min)} to ${portion(f, f.max)}<br>Adjust in steps of ${portion(f, f.step)}.</p>
  ${
    r && !p.logged
-     ? `<label class="line">Portion (${f.unit === 'eighth' ? 'eighths of a sheet' : f.unit})<input type="number" id="qty" min="${f.min}" max="${f.max}" step="${f.step}" value="${r.q}"></label>
- <details><summary>Adjust serving limits</summary><label>Minimum <input id="min" type="number" min="${f.step}" max="${f.max}" step="${f.step}" value="${f.min}"></label>
- <label>Maximum <input id="max" type="number" min="${f.step}" max="${f.unit === 'g' || f.unit === 'ml' ? 1000 : f.unit === 'eighth' ? 8 : 12}" step="${f.step}" value="${f.max}"></label></details>`
+     ? `<label class="line">Portion (${f.unit === 'eighth' ? 'eighths of a sheet' : f.unit})<input type="number" required id="qty" min="${f.min}" max="${f.max}" step="${f.step}" value="${r.q}"></label>
+ <details><summary>Adjust serving limits</summary><label>Minimum <input required id="min" type="number" min="${f.step}" max="${f.max}" step="${f.step}" value="${f.min}"></label>
+ <label>Maximum <input required id="max" type="number" min="${f.step}" max="${f.unit === 'g' || f.unit === 'ml' ? 1000 : f.unit === 'eighth' ? 8 : 12}" step="${f.step}" value="${f.max}"></label></details>`
      : ''
  }
- <p class="small">${f.source ? 'FatSecret' : f.fdc ? '<a href="https://fdc.nal.usda.gov/food-details/' + f.fdc + '/nutrients" target="_blank" rel="noopener">USDA FoodData Central · ' + f.fdc + ' ↗</a>' : 'Example values'}</p><p id="nutrition"></p><div id="provider"></div>
+ <p class="small">${f.source ? 'FatSecret' : f.fdc ? '<a href="https://fdc.nal.usda.gov/food-details/' + f.fdc + '/nutrients" target="_blank" rel="noopener">USDA FoodData Central · ' + f.fdc + ' ↗</a>' : 'Example values'}</p><p id="nutrition"></p><div id="provider"></div><p id="lockNotice" role="status" hidden></p>
  ${r && !p.logged ? `<div class="line">${btn('auto ' + i, 'Auto balance', 'outline')}${btn('saveQty ' + i, icon('lock') + ' Save and lock', 'primary')}</div>` : info ? btn('back', 'Back to library', 'outline') : ''}`,
   )
   function preview() {
@@ -459,9 +460,28 @@ function detail(i, info = false) {
     $('#nutrition').className = ''
     $('#nutrition').textContent =
       portion(f, q) + ' · ' + metrics(values({ food: f }, q))
+    const qty = $('#qty')
+    if (!qty) return
+    qty.min = $('#min').value
+    qty.max = $('#max').value
+    const issue =
+      [qty, $('#min'), $('#max')].every((input) => input.checkValidity()) &&
+      previewLock(session, i, q)
+    const notice = $('#lockNotice')
+    notice.hidden = !issue
+    notice.className = issue
+      ? grade(issue.required, issue.limit, 1) + ' tip'
+      : ''
+    notice.textContent = issue
+      ? `This plate will have at least ${fmt(issue.required)} g protein, ${fmt(issue.excess)} g over the current ${fmt(issue.limit)} g target. Unlocked portions may change. Estimated plate after balancing · ${metrics(issue.totals)}`
+      : ''
+    const save = dialog.querySelector('[data-a^="saveQty "]')
+    save.innerHTML = icon('lock')
+    save.append(issue ? ' Lock ' + portion(f, q) + ' anyway' : ' Save and lock')
   }
   preview()
-  if ($('#qty')) $('#qty').oninput = preview
+  if ($('#qty'))
+    for (const id of ['#qty', '#min', '#max']) $(id).oninput = preview
   if (
     r &&
     !p.logged &&
@@ -549,7 +569,7 @@ function setQty(i, lock) {
       'Check the range and portion. Use steps of ' + portion(f, f.step) + '.'
     return false
   }
-  if (blocked(f, r, lock ? q : min)) return false
+  if (!lock && blocked(f, r, min)) return false
   r.food = { ...f, min, max }
   r.q = lock ? q : min
   r.lock = lock

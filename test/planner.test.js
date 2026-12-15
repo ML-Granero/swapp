@@ -189,3 +189,31 @@ test('locks and other foods count, exact fit and recovery from excess are allowe
   s.goal[1] = 5
   assert.equal(proteinBudget(s).conflict(fish, chicken), null)
 })
+import { previewLock, formatNutrition } from '../public/planner.js'
+test('manual chicken lock previews the balanced lunch and preserves calculator quantities when all are fixed', () => {
+  const s = plan()
+  s.day = false
+  s.index = 1
+  s.goal = [500, 60, 30, 15]
+  const p = s.plates[1]
+  const chicken = add(p, 'Chicken', 165)
+  add(p, 'Raw broccoli', 150, true)
+  add(p, 'Brown rice', 60, true)
+  const oil = add(p, 'Olive oil', 10)
+  assert.equal(previewLock(s, 0, 165), null)
+  const preview = previewLock(s, 0, 250)
+  assert.equal(formatNutrition(preview.excess), '23.42')
+  assert.equal(chicken.q, 165)
+  assert.equal(oil.q, 10)
+  Object.assign(chicken, { q: 250, lock: true })
+  refresh(s)
+  assert.equal(chicken.q, 250)
+  assert.deepEqual(total(p), preview.totals)
+  assert.ok(proteinBudget(s).conflict(chicken.food))
+  Object.assign(oil, { q: 10, lock: true })
+  refresh(s)
+  assert.deepEqual(
+    total(p).map((v) => formatNutrition(v)),
+    ['616.86', '83.42', '25.31', '19.06'],
+  )
+})

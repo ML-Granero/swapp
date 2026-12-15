@@ -56,7 +56,7 @@ The catalog contains 527 entries from [USDA FoodData Central, SR Legacy](https:/
 
 ### Protein limits when adding meat or seafood
 
-Before accepting meat or seafood, Swapp checks the current meal's protein target against the smallest possible plate, including locked portions and protein from every other ingredient. In whole-day mode the check also reserves the other meals' minimums and logged amounts. An addition that cannot fit is rejected before it can increase the target. Swaps that reduce an existing excess remain available. The plus button refuses a new row if no ingredient in that category fits. Small differences from portion rounding still use the regular color scale.
+Before accepting meat or seafood, Swapp checks the current meal's protein target against the smallest possible plate, including locked portions and protein from every other ingredient. In whole-day mode the check also reserves the other meals' minimums and logged amounts. An addition that cannot fit is rejected before it can increase the target. When explicitly editing an existing portion, you can lock it above the protein target after reviewing the projected plate. Other unlocked ingredients still rebalance. Swaps that reduce an existing excess remain available. The plus button refuses a new row if no ingredient in that category fits. Small differences from portion rounding still use the regular color scale.
 
 ## Nutrition calculator
 
