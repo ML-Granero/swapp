@@ -33,6 +33,12 @@ Vibe coded by [lauraishuman.com](https://lauraishuman.com).
 3. Select a portion to see its weighing instructions, edit serving limits, lock a quantity or return to automatic balancing. A lock fixes the ingredient and portion until you unlock or clear it.
 4. Log a plate, then check **Day** or **Review day**. Reopen a logged meal to edit it in place. **Start over** clears the session.
 
+## Get recipes with AI
+
+Choose **Lock meal**, lock all selected portions individually, or revisit a logged meal. In the calculator, enter the quantities for a meal. Select **Get recipes with AI** to open ChatGPT in a new tab with a prompt for the current plate. After a swap, the prompt uses the ingredients and portions you see now.
+
+The link shares the meal name, ingredients, quantities and preparation notes with ChatGPT. It excludes your targets, other meals and outside foods. The prompt may appear in browser history. If you need to sign in or the prompt doesn’t appear, use **Copy prompt** in Swapp. Check recipe instructions and any added ingredients before cooking.
+
 ## How planning works
 
 The four-meal starting split is 25% breakfast, 30% lunch, 10% snack and 35% dinner. You can change it. Selecting fewer meals rescales the weights. Per-meal mode isolates one plate.
@@ -70,7 +76,7 @@ If you choose **Check FatSecret** where available, Swapp sends the ingredient na
 
 The ten rows cover meat, fish and seafood, eggs and dairy, vegetables, fruit, legumes, rice and grains, bread, oils and nuts & seeds. All ten rows fit on a standard desktop. When you add duplicate rows, use **Jump to** or scroll vertically. Trackpad and wheel scrolling never swap ingredients. Click its category name to search or restrict swaps to a subgroup. Select **All subgroups** and pick a new ingredient to remove the filter.
 
-The catalog contains 526 entries from [USDA FoodData Central, SR Legacy](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip) and one illustrative pie dough. Counts include different preparations and cuts. Each USDA entry links to its source. Check the preparation and weighing instructions for each ingredient. Raw and cooked weights can give different results. The serving ranges are editable planning choices. Recipe suggestions and complete coverage of every local variety are outside this version.
+The catalog contains 526 entries from [USDA FoodData Central, SR Legacy](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip) and one illustrative pie dough. Counts include different preparations and cuts. Each USDA entry links to its source. Check the preparation and weighing instructions for each ingredient. Raw and cooked weights can give different results. The serving ranges are editable planning choices. The catalog does not cover every local variety.
 
 ### Protein limits when adding meat or seafood
 

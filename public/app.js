@@ -1,3 +1,9 @@
+import {
+  recipeButton,
+  recipeReady,
+  recipePrompt,
+  openRecipes,
+} from './recipes.js'
 import { calculator } from './calculator.js'
 import { foods, groups, portion, search, migrate } from './foods.js'
 import {
@@ -460,6 +466,7 @@ function draw() {
  <section class="summary"><div class="line"><h2>${daily ? 'Day forecast' : p.logged ? 'Logged plate' : 'Plate totals'}</h2>${day ? `<div class="switch">${btn('view meal', 'Meal', !daily ? 'on' : '')}${btn('view day', 'Day', daily ? 'on' : '')}</div>` : ''}</div>
  <p>${daily ? 'Planned meals, logged meals and outside foods' : p.logged ? 'Amounts saved for this meal' : 'Compared with your ' + meals[p.id].toLowerCase() + ' targets'}</p>
  <div aria-live="polite">${counters(preview, limit)}</div>
+ ${recipeReady(p) ? recipeButton(p.id) : ''}
  <div class="tip bottom"><b>${day ? 'Day total · ' + kcal(all[0]) : 'Plate total · ' + kcal(t[0])}</b><p>${day ? plates.filter((x) => x.logged).length + ' of ' + plates.length + ' meals logged · ' + (all[0] > goal[0] ? kcal(all[0] - goal[0]) + ' over' : kcal(goal[0] - all[0]) + ' left') : session.extras?.length ? 'Plate + outside meals · ' + metrics(all) : 'Portions adjust as you swap.'}</p><div class="outsideActions">${outsideButton(session)}${day ? btn('overview', 'Review day ' + icon('arrow'), 'text') : ''}</div></div></section></div>
  <p class="hint">Click a category to filter, use the arrows to swap, or select + to add another row.</p>`
   $('.reels').scrollTop = scroll
@@ -816,6 +823,11 @@ function act(action) {
     return calc.action(a === 'reset' ? 'calcReset' : a, b)
   }
   switch (a) {
+    case 'recipes':
+      return openRecipes(
+        calculating() ? calc.recipe() : recipePrompt(p, p.id),
+        modal,
+      )
     case 'label':
       return labelDialog(b == null ? -1 : i)
     case 'about':

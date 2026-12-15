@@ -1,3 +1,4 @@
+import { recipeButton, recipePrompt } from './recipes.js'
 import { foods, portion } from './foods.js'
 import {
   meals,
@@ -111,6 +112,8 @@ export function calculator(root, { btn, modal, notify }) {
         ' ingredient' +
         (plate().rows.length === 1 ? '' : 's')
     root.querySelector('#calcOutside').disabled = invalid
+    const recipe = root.querySelector('.recipeButton')
+    if (recipe) recipe.disabled = invalid
     if (!invalid) save()
   }
   function draw() {
@@ -145,7 +148,7 @@ export function calculator(root, { btn, modal, notify }) {
  }
  <div class="line bottom"><small>Use the weight and preparation shown for each ingredient.</small>${rows.length ? btn('calcClear', 'Clear meal', 'outline') : ''}</div></section>
  <section class="summary"><div class="line"><h2>${day ? 'Day totals' : meals[state.index] + ' totals'}</h2><div class="switch">${btn('calcView meal', 'Meal', day ? '' : 'on')}${btn('calcView day', 'Day', day ? 'on' : '')}</div></div>
- <p id="countCalc"></p><div id="numbers" aria-live="polite"></div><div class="tip bottom"><b>About these estimates</b><p>Totals use the quantities you enter, including fractions. Day totals include all four tabs and outside foods. Your goal plan stays separate.</p>${btn('label', icon('plus') + ' Outside meals' + (state.extras.length ? ' (' + state.extras.length + ')' : ''), 'text', '', 'id="calcOutside"')}</div></section></div>`
+ <p id="countCalc"></p><div id="numbers" aria-live="polite"></div>${rows.length ? recipeButton(state.index) : ''}<div class="tip bottom"><b>About these estimates</b><p>Totals use the quantities you enter, including fractions. Day totals include all four tabs and outside foods. Your goal plan stays separate.</p>${btn('label', icon('plus') + ' Outside meals' + (state.extras.length ? ' (' + state.extras.length + ')' : ''), 'text', '', 'id="calcOutside"')}</div></section></div>`
     update()
   }
   root.oninput = (e) => {
@@ -195,5 +198,10 @@ export function calculator(root, { btn, modal, notify }) {
       el.select()
     }
   }
-  return { draw, action, entries: () => state.extras }
+  return {
+    draw,
+    action,
+    entries: () => state.extras,
+    recipe: () => recipePrompt(plate(), state.index, true),
+  }
 }
