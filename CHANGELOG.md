@@ -4,30 +4,22 @@
 
 ### Features
 
-- We added **Lock meal** so you can try swaps without losing your original plate. We rank alternatives by how closely they match protein, then carbs, then fat. Calories break ties. You can compare the difference and restore the original before you keep the swaps or log the meal.
-- We added a **Nutrition calculator** so you can start with what’s in your fridge. Enter the quantities you have, including fractions, to see calories and macros for each ingredient, meal and day.
-- We added **Outside meals** so you can log anything you eat or drink beyond your planned meals without using a meal slot. Enter the label values per serving or per 100 g. We adjust the remaining meals in your daily plan.
-- We added **Get recipes with AI** so you can open ChatGPT with a prompt for the exact ingredients and quantities on your plate. You can also copy the prompt.
-- We added **Remember my plans on this device** as an optional setting. If you enable it, we keep one plan in your browser. You can reuse your goals, ingredients and portions without carrying over yesterday’s meal logs.
+- **Ranked swaps** — When you lock a meal, we rank alternatives by how closely they match the original portion’s protein, carbs and fat, in that order. You can compare the new plate with the original before deciding which to keep.
+- **Nutrition calculator** — You enter ingredients and quantities, and we calculate calories and macros for each ingredient, meal and day.
+- **Outside meals** — You can log anything you eat or drink beyond your planned meals. We count it toward your daily totals and adjust your remaining meals.
+- **Ingredient library** — We expanded the library to more than 500 ingredients across ten categories. You can search by cut or preparation.
+- **Get recipes with AI** — We turn your plate into a recipe prompt you can open in ChatGPT with the exact ingredients and quantities you selected.
+- **Remember my plans on this device** — If you opt in, we save only your latest plan in your browser. You can reuse it without carrying over previous meal logs.
 
-### Improvements
+### Major bug fixes
 
-- We expanded the library to more than 500 ingredients across ten categories. You can search by cut or preparation and find protein powders, granola, nuts and seeds. We moved milk and kefir to Eggs & dairy and removed the Drinks row.
-- We made the desktop layout more compact so you can see all ten categories on one screen. You can add more rows and jump to a category when the list grows.
-- We added a feedback link in the footer so you can report a bug or suggest an improvement on GitHub.
-
-### Bug fixes
-
-- Locked ingredients could raise a meal’s targets to match the plate, making all four counters say “Met.” Swapp now compares the plate with its planned share while reserving locked amounts for the rest of the day.
-- The planner could block an intentional portion lock above the protein target. It now previews the overage and lets the user confirm the quantity.
-- The planner could miss a combination of portions that matched the calculator’s totals. It now checks combinations together and uses the same rounding rules as the calculator.
-- Extra meat or seafood could push a meal past its protein target even at minimum portions. Swapp now checks the smallest possible plate before accepting another ingredient in those categories.
-- Scrolling down with a trackpad could swap ingredients accidentally. The carousel now leaves wheel and trackpad scrolling to the browser.
+- **False matches** — Locking portions could cause all four targets to appear met. Swapp now compares the plate against its planned share of the day, even when every portion is locked.
+- **Portion calculations** — The planner could miss a valid combination of portions that matched the calculator’s totals. It now evaluates portions together and applies the same rounding rules as the calculator.
+- **Protein limits** — The planner allowed extra meat or seafood when even the minimum portions exceeded the protein target. It now blocks those additions while letting users confirm an intentional portion lock after reviewing the overage.
 
 ## December 14, 2026
 
 ### Features
 
-- We launched **Swapp** so you can plan one plate or divide daily calorie, protein, carb and fat targets across up to four meals.
-- We built the ingredient carousel so you can swap foods, lock portions and see your totals change. We added graded colors so you can tell a small overage from a large one.
-- We added meal logging so you can keep a finished plate fixed while we rebalance your remaining meals.
+- **Meal planner** — We launched Swapp so you can plan one plate or split daily calorie, protein, carb and fat targets across up to four meals. As you swap ingredients or lock portions, we recalculate the quantities and totals.
+- **Meal logging** — When you log a meal, we keep its portions fixed and rebalance the rest of your day.
