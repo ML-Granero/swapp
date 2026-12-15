@@ -1,0 +1,184 @@
+import { foods, portion } from './foods.js'
+import { meals, total, sum, values } from './planner.js'
+import { icon } from './icons.js'
+
+const storageKey = 'swapp-calculator-1'
+const fmt = (x) =>
+  x > 0 && x < 0.005
+    ? '<0.01'
+    : x.toLocaleString('en-US', { maximumFractionDigits: 2 })
+const labels = ['Calories', 'Protein', 'Carbs', 'Fat']
+const units = ['kcal', 'g', 'g', 'g']
+const empty = () => ({ index: 1, plates: meals.map(() => ({ rows: [] })) })
+export const validQuantity = (x) => Number.isFinite(x) && x > 0 && x <= 100000
+export function manualRow(food) {
+  const q =
+    food.unit === 'g'
+      ? 100
+      : food.unit === 'ml'
+        ? food.group === 8
+          ? 5
+          : 100
+        : 1
+  return { food, q }
+}
+export function restore(raw) {
+  const saved = JSON.parse(raw)
+  if (
+    !saved ||
+    !Number.isInteger(saved.index) ||
+    !meals[saved.index] ||
+    saved.plates.length !== 4
+  )
+    return empty()
+  return {
+    index: saved.index,
+    plates: saved.plates.map((rows) => ({
+      rows: rows.flatMap(([name, q]) => {
+        const food = foods.find((f) => f.name === name)
+        return food && validQuantity(q) ? [{ food, q }] : []
+      }),
+    })),
+  }
+}
+export function serialize(state) {
+  return JSON.stringify({
+    index: state.index,
+    plates: state.plates.map((p) => p.rows.map((r) => [r.food.name, r.q])),
+  })
+}
+export function calculator(root, { btn, modal, notify }) {
+  let state = empty(),
+    day = false
+  try {
+    state = restore(sessionStorage.getItem(storageKey))
+  } catch {}
+  const plate = () => state.plates[state.index]
+  function save() {
+    try {
+      sessionStorage.setItem(storageKey, serialize(state))
+    } catch {
+      notify('Unable to save this calculation in this tab.')
+    }
+  }
+  const unit = (food, q) =>
+    food.unit === 'eighth'
+      ? '⅛ sheet'
+      : portion(food, q).split(' ').slice(1).join(' ')
+  function update() {
+    const invalid = plate().rows.some((r) => !validQuantity(r.q))
+    const v = day ? sum(state.plates.map(total)) : total(plate())
+    root.querySelector('#numbers').innerHTML = invalid
+      ? '<p class="error">Enter a positive quantity up to 100,000 for each ingredient to see totals.</p>'
+      : v
+          .map(
+            (n, i) =>
+              `<div class="line nutrient"><span>${labels[i]}</span><strong>${fmt(n)} <small>${units[i]}</small></strong></div>`,
+          )
+          .join('')
+    root.querySelectorAll('[data-amount]').forEach((el, i) => {
+      const r = plate().rows[i],
+        valid = validQuantity(r.q)
+      el.setAttribute('aria-invalid', String(!valid))
+      el.nextElementSibling.textContent = unit(r.food, r.q)
+      el.closest('tr')
+        .querySelectorAll('td[data-value]')
+        .forEach(
+          (cell, k) => (cell.textContent = valid ? fmt(values(r)[k]) : '—'),
+        )
+    })
+    root
+      .querySelectorAll('[data-a^="calcMeal"]')
+      .forEach((el) => (el.disabled = invalid))
+    root.querySelector('#countCalc').textContent = day
+      ? state.plates.filter((p) => p.rows.length).length +
+        ' of 4 meals included'
+      : plate().rows.length +
+        ' ingredient' +
+        (plate().rows.length === 1 ? '' : 's')
+    if (!invalid) save()
+  }
+  function draw() {
+    const rows = plate().rows
+    root.innerHTML = `<div class="line heading"><div><h1>Nutrition calculator</h1><p>Enter what you’re eating. Portions stay as you set them.</p></div>
+ <div class="switch mealTabs">${meals.map((m, i) => btn('calcMeal ' + i, (state.plates[i].rows.length ? '✓ ' : '') + m, state.index === i ? 'active' : '')).join('')}</div></div>
+ <div class="layout"><section class="ingredients"><div class="line"><h2>${meals[state.index]} ingredients</h2>${btn('calcAdd', icon('plus') + ' Add ingredient', 'primary')}</div>
+ ${
+   rows.length
+     ? `<div class="calcTable"><table><thead><tr><th>Ingredient</th><th>Quantity</th><th>kcal</th><th>Protein (g)</th><th>Carbs (g)</th><th>Fat (g)</th><th></th></tr></thead><tbody>${rows.map(({ food: f, q }, i) => `<tr><td><button data-a="info ${foods.indexOf(f)}" class="calcFood"><img alt="" src="foods/${f.icon}.png"><span>${f.name}<small>${f.note}</small></span></button></td><td><label><input data-amount="${i}" aria-label="${f.name} quantity" type="number" min="0" step="any" required value="${q ?? ''}"><span></span></label></td>${'<td data-value></td>'.repeat(4)}<td>${btn('calcRemove ' + i, icon('trash'), 'square', 'Remove ' + f.name)}</td></tr>`).join('')}</tbody></table></div>`
+     : `<div class="calcEmpty"><h2>What’s on your plate?</h2><p>Search all ${foods.length} ingredients or start with a favorite.</p><div>${[
+         'Chicken',
+         'Rice',
+         'Eggs',
+         'Tomato',
+         'Wheat bread',
+         'Olive oil',
+       ]
+         .map((name) => {
+           const i = foods.findIndex((f) => f.name === name)
+           return btn(
+             'calcPick ' + i,
+             '<img alt="" src="foods/' +
+               foods[i].icon +
+               '.png">' +
+               name +
+               icon('plus'),
+             'outline',
+           )
+         })
+         .join('')}</div></div>`
+ }
+ <div class="line bottom"><small>Use the weight and preparation shown for each ingredient.</small>${rows.length ? btn('calcClear', 'Clear meal', 'outline') : ''}</div></section>
+ <section class="summary"><div class="line"><h2>${day ? 'Day totals' : meals[state.index] + ' totals'}</h2><div class="switch">${btn('calcView meal', 'Meal', day ? '' : 'on')}${btn('calcView day', 'Day', day ? 'on' : '')}</div></div>
+ <p id="countCalc"></p><div id="numbers" aria-live="polite"></div><div class="tip bottom"><b>About these estimates</b><p>Totals use the quantities you enter, including fractions. The day includes all four calculator tabs. Your goal plan stays separate.</p></div></section></div>`
+    update()
+  }
+  root.oninput = (e) => {
+    if (!e.target.matches('[data-amount]')) return
+    const q = e.target.valueAsNumber
+    plate().rows[+e.target.dataset.amount].q = validQuantity(q) ? q : null
+    update()
+  }
+  function action(a, b) {
+    const i = Number(b)
+    switch (a) {
+      case 'calcMeal':
+        state.index = i
+        day = false
+        break
+      case 'calcView':
+        day = b === 'day'
+        break
+      case 'calcPick':
+        plate().rows.push(manualRow(foods[i]))
+        break
+      case 'calcRemove':
+        plate().rows.splice(i, 1)
+        break
+      case 'calcReset':
+      case 'calcClear': {
+        const all = a === 'calcReset'
+        return modal(
+          all
+            ? 'Clear calculator?'
+            : 'Clear ' + meals[state.index].toLowerCase() + '?',
+          `<p>This removes ${all ? 'all calculator meals' : 'this meal’s ingredients'}. Your goal plan stays saved.</p><div class="line">${btn('close', 'Cancel', 'outline')}${btn(all ? 'calcEmpty' : 'calcEmptyMeal', 'Clear', 'primary')}</div>`,
+        )
+      }
+      case 'calcEmpty':
+        state = empty()
+        day = false
+        break
+      case 'calcEmptyMeal':
+        plate().rows = []
+        break
+    }
+    draw()
+    if (a === 'calcPick') {
+      const el = [...root.querySelectorAll('[data-amount]')].at(-1)
+      el.focus()
+      el.select()
+    }
+  }
+  return { draw, action }
+}

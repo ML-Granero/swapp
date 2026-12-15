@@ -57,3 +57,9 @@ The catalog contains 527 entries from [USDA FoodData Central, SR Legacy](https:/
 ### Protein limits when adding meat or seafood
 
 Before accepting meat or seafood, Swapp checks the current meal's protein target against the smallest possible plate, including locked portions and protein from every other ingredient. In whole-day mode the check also reserves the other meals' minimums and logged amounts. An addition that cannot fit is rejected before it can increase the target. Swaps that reduce an existing excess remain available. The plus button refuses a new row if no ingredient in that category fits. Small differences from portion rounding still use the regular color scale.
+
+## Nutrition calculator
+
+Open [Nutrition calculator](https://swapp-rho.vercel.app/#calculator) to enter ingredients and amounts without targets. Choose a meal, select **Add ingredient** and edit quantities directly in the table. Enter amounts in the indicated units, including fractional servings. Each line and the meal totals update as you type. **Day** combines the four calculator tabs. Totals use unrounded nutrient values and may differ slightly from the sum of displayed rows.
+
+Calculator entries are stored separately in the current tab. Changing calculator amounts never rebalances a planned meal. **Clear meal** removes the current calculator meal and **Start over** clears only the active mode.

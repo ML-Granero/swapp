@@ -1,3 +1,4 @@
+import { calculator } from './calculator.js'
 import { foods, groups, portion, search, migrate } from './foods.js'
 import {
   meals,
@@ -360,7 +361,9 @@ function draw() {
 let filter = -1,
   family = '',
   query = ''
-function library(i, back = false) {
+let adding = false
+function library(i, back = false, add = false) {
+  adding = add
   libRow = i
   const r = i == null ? null : current().rows[i]
   if (!back) {
@@ -369,9 +372,9 @@ function library(i, back = false) {
     query = ''
   }
   modal(
-    r ? groups[r.group] : 'Ingredient library',
+    adding ? 'Add ingredient' : r ? groups[r.group] : 'Ingredient library',
     `
- <p>${r ? 'Choose a food. Your subgroup filter also applies to sideways swaps.' : 'Browse ' + foods.length + ' ingredients and check serving sizes.'}</p>
+ <p>${adding ? 'Choose an ingredient, then enter the quantity on your plate.' : r ? 'Choose a food. Your subgroup filter also applies to sideways swaps.' : 'Browse ' + foods.length + ' ingredients and check serving sizes.'}</p>
  <input placeholder="Search ingredients or cuts" id="query" type="search" aria-label="Search ingredients">
  <div class="filters">${r ? '' : '<select aria-label="Category" id="category"><option value="-1">All categories</option>' + groups.map((g, k) => '<option value="' + k + '">' + g + ' (' + search(k).length + ')</option>').join('') + '</select>'}
  <select aria-label="Subgroup" id="family"></select></div>
@@ -411,7 +414,11 @@ function results() {
       .map((i) => {
         const f = foods[i]
         return btn(
-          libRow == null ? 'info ' + i : 'select ' + libRow + ' ' + i,
+          adding
+            ? 'calcPick ' + i
+            : libRow == null
+              ? 'info ' + i
+              : 'select ' + libRow + ' ' + i,
           img(f.icon) +
             '<span>' +
             f.name +
@@ -566,6 +573,11 @@ function act(action) {
     i = Number(b),
     p = session && current(),
     r = p?.rows[i]
+  if (a === 'calcAdd') return library(null, false, true)
+  if (a.startsWith('calc') || (a === 'reset' && calculating())) {
+    dialog.close()
+    return calc.action(a === 'reset' ? 'calcReset' : a, b)
+  }
   switch (a) {
     case 'guide':
       return guide()
@@ -619,6 +631,7 @@ function act(action) {
     case 'back':
       return library(null, true)
     case 'library':
+      if (calculating() && b == null) return library(null, false, true)
       return library(b == null ? null : i)
     case 'info':
       return detail(i, true)
@@ -761,4 +774,18 @@ main.addEventListener(
   },
   { passive: false },
 )
-session ? draw() : setup()
+const calculating = () => location.hash === '#calculator'
+const calc = calculator($('#calculator'), { btn, modal, notify })
+function route() {
+  dialog.close()
+  const manual = calculating()
+  main.hidden = manual
+  $('#calculator').hidden = !manual
+  $('.mode').textContent = manual ? 'Meal planner' : 'Nutrition calculator'
+  $('.mode').href = manual ? '#planner' : '#calculator'
+  if (manual) calc.draw()
+  else if (!main.children.length) session ? draw() : setup()
+  window.scrollTo(0, 0)
+}
+window.addEventListener('hashchange', route)
+route()
