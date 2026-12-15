@@ -6,7 +6,7 @@
 
 - We added **Lock meal** so you can try swaps without losing your original plate. We rank alternatives by how closely they match protein, then carbs, then fat. Calories break ties. You can compare the difference and restore the original before you keep the swaps or log the meal.
 - We added a **Nutrition calculator** so you can start with what’s in your fridge. Enter the quantities you have, including fractions, to see calories and macros for each ingredient, meal and day.
-- We added **Outside meals** so you can count a protein bar, half an alfajor or a handful of chips without using a meal slot. Enter the label values per serving or per 100 g. We adjust the remaining meals in your daily plan.
+- We added **Outside meals** so you can log anything you eat or drink beyond your planned meals without using a meal slot. Enter the label values per serving or per 100 g. We adjust the remaining meals in your daily plan.
 - We added **Get recipes with AI** so you can open ChatGPT with a prompt for the exact ingredients and quantities on your plate. You can also copy the prompt.
 - We added **Remember my plans on this device** as an optional setting. If you enable it, we keep one plan in your browser. You can reuse your goals, ingredients and portions without carrying over yesterday’s meal logs.
 

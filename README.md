@@ -14,7 +14,7 @@ Start with your targets for one plate or up to four meals. Try salmon and potato
 
 Say you have yogurt, a banana and some granola. Enter the amounts in the **Nutrition calculator** to see the calories and macros. Change the quantity of granola and watch the totals update.
 
-Already had a protein bar or an alfajor? Choose **Outside meals** and enter the nutrition label and how much you ate. In a whole-day plan, Swapp adjusts the remaining meals while keeping logged meals and locked portions fixed.
+Use **Outside meals** to log anything you eat or drink that your meal plan doesn’t already include. In a whole-day plan, Swapp adjusts the remaining meals while keeping logged meals and locked portions fixed.
 
 Swapp is open source and runs without an account. Nutrition values are estimates for adults 18+.
 
@@ -37,7 +37,7 @@ Vibe coded by [lauraishuman.com](https://lauraishuman.com).
 
 Choose **Lock meal**, lock all selected portions individually, or revisit a logged meal. In the calculator, enter the quantities for a meal. Select **Get recipes with AI** to open ChatGPT in a new tab with a prompt for the current plate. After a swap, the prompt uses the ingredients and portions you see now.
 
-The link shares the meal name, ingredients, quantities and preparation notes with ChatGPT. It excludes your targets, other meals and outside foods. The prompt may appear in browser history. If you need to sign in or the prompt doesn’t appear, use **Copy prompt** in Swapp. Check recipe instructions and any added ingredients before cooking.
+The link shares the meal name, ingredients, quantities and preparation notes with ChatGPT. It excludes your targets, other meals and extras. The prompt may appear in browser history. If you need to sign in or the prompt doesn’t appear, use **Copy prompt** in Swapp. Check recipe instructions and any added ingredients before cooking.
 
 ## How planning works
 
@@ -70,7 +70,7 @@ Swapp is an adult planning tool. Example targets and ingredient estimates cannot
 
 By default, Swapp keeps your plan and calculator entries in the current tab only. There’s no account or meal history.
 
-**Remember my plans on this device** is off by default. Turn it on during setup or under **Edit targets** and save. Swapp keeps one copy of your latest goals, meal split, ingredients, portions and serving limits in this browser’s local storage. Each update replaces that copy. A fresh visit restores the plan without marking meals as eaten. Outside foods, calculator entries and earlier versions stay out of the saved copy.
+**Remember my plans on this device** is off by default. Turn it on during setup or under **Edit targets** and save. Swapp keeps one copy of your latest goals, meal split, ingredients, portions and serving limits in this browser’s local storage. Each update replaces that copy. A fresh visit restores the plan without marking meals as eaten. Extras, calculator entries and earlier versions stay out of the saved copy.
 
 Swapp doesn’t upload this copy or sync it across devices. Anyone using the same browser profile can access it, so leave this off on shared profiles. Uncheck it under **Edit targets** to erase the saved copy immediately, or use **Start over** in the planner. Clearing site data also removes it.
 
@@ -94,9 +94,9 @@ Calculator entries are stored separately in the current tab. Changing calculator
 
 ## Outside meals
 
-On the planner setup screen, in a saved plan or in the nutrition calculator, choose **+ Outside meals** to enter a name and the calories, protein, carbs and fat printed on a package. Enter servings eaten (including fractions) for a per-serving label or grams eaten for a per-100-g label. If the numbers cover exactly what you ate, use one serving. Reopen the list to edit or remove entries.
+On the planner setup screen, in a saved plan or in the nutrition calculator, choose **+ Outside meals** to enter a name and the calories, protein, carbs and fat printed on a package. Enter the number of servings (including fractions) for a per-serving label or grams eaten for a per-100-g label. If the numbers cover exactly the amount you consumed, use one serving. Reopen the list to edit or remove entries.
 
-Outside foods count once toward the day and take no meal slots. The planner adjusts open meals while preserving logged meals and locked quantities. Single-meal plans show a combined total for the plate and outside foods while keeping the plate target independent. The calculator has its own list and includes it in Day totals only. Entries stay in the current browser tab with their respective plans.
+Extras count once toward the day and take no meal slots. The planner adjusts open meals while preserving logged meals and locked quantities. Single-meal plans show a combined total for the plate and extras while keeping the plate target independent. The calculator has its own list and includes it in Day totals only. Entries stay in the current browser tab with their respective plans.
 
 ## Contributing
 

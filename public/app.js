@@ -252,7 +252,7 @@ function drawSplit() {
       : '')
   $('#split').insertAdjacentHTML(
     'beforeend',
-    `<div class="outsideActions">${outsideButton(draft)}${draft.extras.length ? '<small>' + kcal(outsideTotal(draft.extras)[0]) + (day ? ' already eaten' : ' separate from this meal') + '</small>' : ''}</div>`,
+    `<div class="outsideActions">${outsideButton(draft)}${draft.extras.length ? '<small>' + kcal(outsideTotal(draft.extras)[0]) + (day ? ' already consumed' : ' separate from this meal') + '</small>' : ''}</div>`,
   )
   const [k, p, c, f] = goal
   const block =
@@ -539,7 +539,7 @@ function draw() {
  <div class="bottom"><p class="tip ${warnings.length ? gradeForGap : !swapping && size === 'larger' ? 'warn' : ''}" role="status">${swapping && !warnings.length ? 'Choose “Keep swaps” to save these portions or log the plate now.' : msg}</p>
  <div class="line">${swapping ? btn('keepMeal', 'Keep swaps', 'primary') : btn('edit', icon('sliders') + ' Edit targets', 'outline')}${btn('log', (p.logged ? 'Edit' : 'Log') + ' ' + meals[p.id].toLowerCase() + (p.logged ? '' : icon('arrow')), 'primary', '', active(p).length ? '' : 'disabled')}</div></div></section>
  <section class="summary"><div class="line"><h2>${daily ? 'Day forecast' : p.logged ? 'Logged plate' : 'Plate totals'}</h2>${day ? `<div class="switch">${btn('view meal', 'Meal', !daily ? 'on' : '')}${btn('view day', 'Day', daily ? 'on' : '')}</div>` : ''}</div>
- <p>${daily ? 'Planned meals, logged meals and outside foods' : p.logged ? 'Amounts saved for this meal' : 'Compared with your ' + meals[p.id].toLowerCase() + ' targets'}</p>
+ <p>${daily ? 'Planned meals, logged meals and extras' : p.logged ? 'Amounts saved for this meal' : 'Compared with your ' + meals[p.id].toLowerCase() + ' targets'}</p>
  <div aria-live="polite">${counters(preview, limit)}</div>
  ${recipeReady(p) ? recipeButton(p.id) : ''}
  <div class="tip bottom"><b>${day ? 'Day total · ' + kcal(all[0]) : 'Plate total · ' + kcal(t[0])}</b><p>${day ? plates.filter((x) => x.logged).length + ' of ' + plates.length + ' meals logged · ' + (all[0] > goal[0] ? kcal(all[0] - goal[0]) + ' over' : kcal(goal[0] - all[0]) + ' left') : session.extras?.length ? 'Plate + outside meals · ' + metrics(all) : 'Portions adjust as you swap.'}</p><div class="outsideActions">${outsideButton(session)}${day ? btn('overview', 'Review day ' + icon('arrow'), 'text') : ''}</div></div></section></div>
@@ -793,18 +793,18 @@ function labelDialog(index = -1) {
   modal(
     'Outside meals',
     `
- <p>${manual ? 'These foods count toward your calculator day only.' : !plan.day ? 'Outside foods are tracked separately. Your plate target stays the same.' : 'Swapp adjusts open meals. Logged meals and locked portions stay fixed.'}</p>
+ <p>Log anything you eat or drink that your planned meals don’t already include. ${manual ? 'These extras count only toward your calculator’s day total.' : !plan.day ? 'Your plate target stays the same.' : 'Swapp adjusts your remaining meals and keeps logged meals and locked portions fixed.'}</p>
  <div id="outsideList"></div>
  <form id="labelForm">
- <h3>${item ? 'Edit food' : 'Add food from a label'}</h3>
- <label>Food name<input id="foodName" required maxlength="100" placeholder="Protein bar, alfajor, potato chips…"></label>
+ <h3>${item ? 'Edit entry' : 'Add from a nutrition label'}</h3>
+ <label>Food or drink name<input id="foodName" required maxlength="100"></label>
  <div class="labelGrid">
  <label>Label values<select id="basis"><option value="serving">Per serving</option><option value="100g">Per 100 g</option></select></label>
- <label><span id="amountLabel">Servings eaten</span><input id="quantity" type="number" required min="0" step="any" inputmode="decimal"></label>
+ <label><span id="amountLabel">Servings consumed</span><input id="quantity" type="number" required min="0" step="any" inputmode="decimal"></label>
  ${names.map((name, i) => `<label>${name} (${units[i]})<input id="macro${i}" type="number" required min="0" step="any" inputmode="decimal" placeholder="0"></label>`).join('')}
  </div>
  <p class="tip" id="labelTotal" aria-live="polite"></p>
- <div class="line">${btn('close', 'Cancel', 'outline')}<button type="submit" class="primary">${item ? 'Save changes' : manual || plan.day ? 'Add to day' : 'Add outside food'}</button></div>
+ <div class="line">${btn('close', 'Cancel', 'outline')}<button type="submit" class="primary">${item ? 'Save changes' : manual || plan.day ? 'Add to day' : 'Add extra'}</button></div>
  </form>`,
   )
   const list = $('#outsideList')
@@ -824,7 +824,7 @@ function labelDialog(index = -1) {
       row.innerHTML =
         '<div><b></b><small></small></div>' +
         btn('label ' + i, 'Edit', 'text') +
-        btn('removeLabel ' + i, icon('trash'), 'square', 'Remove food')
+        btn('removeLabel ' + i, icon('trash'), 'square', 'Remove entry')
       row.querySelector('b').textContent = entry.name
       row.querySelector('small').textContent = metrics(labelValues(entry))
       row.lastElementChild.onclick = (event) => {
@@ -850,15 +850,15 @@ function labelDialog(index = -1) {
       quantity: quantity.valueAsNumber,
       values: inputs.map((input) => input.valueAsNumber),
     }
-    name.setCustomValidity(entry.name ? '' : 'Enter a food name.')
+    name.setCustomValidity(entry.name ? '' : 'Enter a food or drink name.')
     quantity.setCustomValidity(
       entry.quantity > 0 ? '' : 'Enter an amount greater than zero.',
     )
     $('#amountLabel').textContent =
-      basis.value === 'serving' ? 'Servings eaten' : 'Grams eaten'
+      basis.value === 'serving' ? 'Servings consumed' : 'Grams consumed'
     const v = labelValues(entry)
     $('#labelTotal').textContent = v
-      ? 'Amount eaten · ' + metrics(v)
+      ? 'Amount consumed · ' + metrics(v)
       : 'Enter all four label values, including zeros.'
     return v ? entry : null
   }
@@ -948,7 +948,7 @@ function act(action) {
     case 'reset':
       return modal(
         'Start over?',
-        `<p>This clears your goals, ingredients, outside foods and logged meals from this tab.${remembered ? ' It also deletes the last plan saved in this browser.' : ''}</p><div class="line">${btn('close', 'Cancel', 'outline')}${btn('confirm', 'Clear session', 'primary')}</div>`,
+        `<p>This clears your goals, ingredients, extras and logged meals from this tab.${remembered ? ' It also deletes the last plan saved in this browser.' : ''}</p><div class="line">${btn('close', 'Cancel', 'outline')}${btn('confirm', 'Clear session', 'primary')}</div>`,
       )
     case 'confirm':
       session = null
