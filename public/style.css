@@ -1549,3 +1549,49 @@ td:first-child {
   color: var(--muted);
   line-height: 1.35;
 }
+#language {
+  width: auto;
+  padding: 7px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+nav {
+  white-space: nowrap;
+}
+@media (max-width: 1350px) {
+  nav .tag {
+    display: none;
+  }
+  nav .brand {
+    margin-right: auto;
+  }
+}
+@media (min-width: 821px) and (max-width: 1150px) {
+  nav {
+    gap: 3px;
+  }
+  nav button,
+  nav .mode,
+  nav .outline {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+}
+:lang(es) nav .tag {
+  display: none;
+}
+:lang(es) nav .brand {
+  margin-right: auto;
+}
+@media (min-width: 821px) and (max-width: 900px) {
+  nav .brand {
+    font-size: 24px;
+  }
+  nav button,
+  nav .mode,
+  nav .outline {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}

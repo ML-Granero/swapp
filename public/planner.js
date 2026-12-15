@@ -1,3 +1,4 @@
+import { isSpanish } from './i18n.js'
 export const meals = ['Breakfast', 'Lunch', 'Snack', 'Dinner']
 export const defaults = [25, 30, 10, 35]
 export const bands = [
@@ -123,6 +124,9 @@ function jointBalance(rows, score) {
   return true
 }
 
+const spanishFormat = new Intl.NumberFormat('es-AR', {
+  maximumFractionDigits: 2,
+})
 const numberFormat = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 })
@@ -130,7 +134,11 @@ const numberFormat = new Intl.NumberFormat('en-US', {
 export function formatNutrition(n) {
   if (!Number.isFinite(n)) return '—'
   const value = Number(n.toPrecision(14))
-  return value > 0 && value < 0.005 ? '<0.01' : numberFormat.format(value)
+  return value > 0 && value < 0.005
+    ? isSpanish()
+      ? '<0,01'
+      : '<0.01'
+    : (isSpanish() ? spanishFormat : numberFormat).format(value)
 }
 
 // First cover a lone food's main macro,

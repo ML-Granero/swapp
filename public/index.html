@@ -18,18 +18,22 @@
         ><button data-a="library">Ingredient library</button
         ><button data-a="guide">Meal guide</button
         ><button data-a="about">About this app</button
-        ><button class="outline" data-a="reset">↻　Start over</button>
+        ><button class="outline" data-a="reset">↻ <span>Start over</span></button>
+        <select id="language" aria-label="Language / Idioma">
+          <option value="en" lang="en">EN</option>
+          <option value="es-AR" lang="es-AR">ES</option>
+        </select>
       </nav>
     </header>
     <main></main>
     <main id="calculator" hidden></main>
     <footer>
       <span
-        >For adults 18+ · Estimated nutrition ·
+        ><span>For adults 18+ · Estimated nutrition ·</span>
         <span id="storageNote">This tab only</span></span
       >
       <span class="footerLinks">
-        <a href="/changelog.html" target="_blank" rel="noopener">Changelog</a>
+        <a id="changelog" href="/changelog.html" target="_blank" rel="noopener">Changelog</a>
         <a
           href="https://github.com/ML-Granero/swapp/issues/new/choose"
           target="_blank"

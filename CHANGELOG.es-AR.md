@@ -1,0 +1,26 @@
+# Novedades de Swapp
+
+## December 15, 2026
+
+### Funciones
+
+- **Español argentino** — Tradujimos Swapp al español argentino. Podés cambiar de idioma sin perder tu plato y buscar ingredientes en español o inglés.
+- **Reemplazos por afinidad** — Cuando fijás un plato, ordenamos los reemplazos según cuánto se acercan a las proteínas, los carbohidratos y las grasas de la porción original, en ese orden. Podés comparar ambos platos antes de elegir.
+- **Calculadora nutricional** — Ingresás los ingredientes y las cantidades y calculamos las calorías y los macros por ingrediente, comida y día.
+- **Extras** — Podés sumar lo que comiste o tomaste fuera de las comidas planificadas. Lo incluimos en el total del día y ajustamos las comidas pendientes.
+- **Ingredientes** — Ampliamos el catálogo a más de 500 ingredientes en diez categorías. Podés buscar por corte o preparación.
+- **Recetas con IA** — Armamos un pedido con los ingredientes y las cantidades exactas de tu plato para que lo abras en ChatGPT.
+- **Recordar mis planes en este dispositivo** — Si activás esta opción, guardamos solo tu último plan en el navegador. Podés reutilizarlo sin arrastrar comidas ya registradas.
+
+### Correcciones importantes
+
+- **Objetivos cumplidos por error** — Al fijar las porciones, los cuatro objetivos podían aparecer como cumplidos. Swapp ahora compara el plato con la parte del día que le corresponde, incluso con todas las porciones fijas.
+- **Cálculo de porciones** — El planificador podía pasar por alto combinaciones que coincidían con los totales de la calculadora. Ahora evalúa las porciones en conjunto y aplica las mismas reglas de redondeo.
+- **Límite de proteínas** — El planificador permitía agregar más carne, pescado o mariscos aunque las porciones mínimas ya superaran el objetivo de proteínas. Ahora impide esos agregados y permite confirmar una porción fija después de revisar el exceso.
+
+## December 14, 2026
+
+### Funciones
+
+- **Planificador de comidas** — Lanzamos Swapp para que puedas planificar un plato o repartir tus objetivos diarios de calorías, proteínas, carbohidratos y grasas entre hasta cuatro comidas. Cuando cambiás ingredientes o fijás porciones, recalculamos las cantidades y los totales.
+- **Registro de comidas** — Cuando registrás una comida, mantenemos sus porciones fijas y ajustamos el resto del día.

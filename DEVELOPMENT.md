@@ -35,3 +35,7 @@ Swapp subtracts logged totals for each nutrient, reserves minimums and locked qu
 Record only new capabilities and major bug fixes in [CHANGELOG.md](CHANGELOG.md). Skip minor layout changes, copy edits, individual catalog changes and routine maintenance. Combine related fixes into one entry. Group entries under full calendar dates such as December 15, 2026, newest first. Omit timestamps. Use “we” and “you” for features. Describe bugs and their fixes in the third person.
 
 Run `node scripts/changelog.js` to refresh the public page and commit both files. Verify them with `node scripts/changelog.js --check`.
+
+### Languages
+
+English UI strings are keys in `public/es-AR.js`. Use `tr()` for interface copy and `foodText()` for catalog labels in `public/foods-es.js`. Keep stored food identifiers, provider queries and numeric calculations independent of language. Update both changelog sources with matching date headings and regenerate the pages with `node scripts/changelog.js`.

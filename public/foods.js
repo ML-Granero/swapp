@@ -1,3 +1,5 @@
+import catalogEs from './foods-es.js'
+import { isSpanish, unitName } from './i18n.js'
 import catalog from './catalog.js'
 export const groups = [
   'Meat',
@@ -59,13 +61,14 @@ foods.push({
 export function portion(f, q) {
   if (f.unit === 'eighth')
     return (
-      (['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞', '1'][q] ?? q + '/8') +
-      ' sheet · ' +
-      60 * q +
+      (['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞', '1'][q] ??
+        String(q).replace('.', isSpanish() ? ',' : '.') + '/8') +
+      (isSpanish() ? ' de tapa · ' : ' sheet · ') +
+      String(60 * q).replace('.', isSpanish() ? ',' : '.') +
       ' g'
     )
   return (
-    q + ' ' + f.unit + (!['g', 'ml'].includes(f.unit) && q !== 1 ? 's' : '')
+    String(q).replace('.', isSpanish() ? ',' : '.') + ' ' + unitName(f.unit, q)
   )
 }
 const clean = (s) =>
@@ -75,7 +78,19 @@ const clean = (s) =>
     .toLowerCase()
     .trim()
 const terms = foods.map((f) =>
-  clean([f.name, f.aliases, f.family, groups[f.group], f.note].join(' ')),
+  clean(
+    [
+      f.name,
+      f.aliases,
+      f.family,
+      groups[f.group],
+      f.note,
+      catalogEs[f.name],
+      catalogEs[f.family],
+      catalogEs[groups[f.group]],
+      catalogEs[f.note],
+    ].join(' '),
+  ),
 )
 export function search(group = -1, family = '', query = '') {
   const words = clean(query).split(/\s+/)
@@ -86,7 +101,17 @@ export function search(group = -1, family = '', query = '') {
       ? [i]
       : [],
   )
-  const exact = matches.findIndex((i) => clean(foods[i].name) === clean(query))
+  const term = clean(query)
+  if (!term) return matches
+  let exact = matches.findIndex(
+    (i) =>
+      clean(isSpanish() ? catalogEs[foods[i].name] : foods[i].name) === term,
+  )
+  if (exact < 0)
+    exact = matches.findIndex(
+      (i) =>
+        clean(isSpanish() ? foods[i].name : catalogEs[foods[i].name]) === term,
+    )
   if (exact > 0) matches.unshift(...matches.splice(exact, 1))
   return matches
 }

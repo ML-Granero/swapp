@@ -6,6 +6,8 @@ You know your calorie and macro targets. But chicken and rice again? Swapp helps
 
 [Open Swapp](https://swapp-rho.vercel.app/) · [Try the nutrition calculator](https://swapp-rho.vercel.app/#calculator) · [Changelog](CHANGELOG.md)
 
+Use **EN / ES** to switch between English and Argentine Spanish. Search in either language, even while planning a meal.
+
 ### What could I swap in for lunch?
 
 Start with your targets for one plate or up to four meals. Try salmon and potatoes in place of chicken and rice. Swapp suggests portions and shows how close you are to each target. If you already like a meal, use **Lock meal** to explore similar ingredients and compare each swap with the original.

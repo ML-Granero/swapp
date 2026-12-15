@@ -1,3 +1,4 @@
+import { tr, foodText } from './i18n.js'
 import { recipeButton, recipePrompt } from './recipes.js'
 import { foods, portion } from './foods.js'
 import {
@@ -64,7 +65,9 @@ export function calculator(root, { btn, modal, notify }) {
   try {
     state = restore(sessionStorage.getItem(storageKey), () =>
       notify(
-        'Drinks were removed from the calculator. Review the updated totals.',
+        tr(
+          'Drinks were removed from the calculator. Review the updated totals.',
+        ),
       ),
     )
   } catch {}
@@ -73,22 +76,22 @@ export function calculator(root, { btn, modal, notify }) {
     try {
       sessionStorage.setItem(storageKey, serialize(state))
     } catch {
-      notify('Unable to save this calculation in this tab.')
+      notify(tr('Unable to save this calculation in this tab.'))
     }
   }
   const unit = (food, q) =>
     food.unit === 'eighth'
-      ? '⅛ sheet'
+      ? tr('⅛ sheet')
       : portion(food, q).split(' ').slice(1).join(' ')
   function update() {
     const invalid = plate().rows.some((r) => !validQuantity(r.q))
     const v = day ? dayTotal(state) : total(plate())
     root.querySelector('#numbers').innerHTML = invalid
-      ? '<p class="error">Enter a positive quantity up to 100,000 for each ingredient to see totals.</p>'
+      ? `<p class="error">${tr('Enter a positive quantity up to 100,000 for each ingredient to see totals.')}</p>`
       : v
           .map(
             (n, i) =>
-              `<div class="line nutrient"><span>${labels[i]}</span><strong>${fmt(n)} <small>${units[i]}</small></strong></div>`,
+              `<div class="line nutrient"><span>${tr(labels[i])}</span><strong>${fmt(n)} <small>${units[i]}</small></strong></div>`,
           )
           .join('')
     root.querySelectorAll('[data-amount]').forEach((el, i) => {
@@ -107,9 +110,9 @@ export function calculator(root, { btn, modal, notify }) {
       .forEach((el) => (el.disabled = invalid))
     root.querySelector('#countCalc').textContent = day
       ? state.plates.filter((p) => p.rows.length).length +
-        ' of 4 meals included'
+        tr(' of 4 meals included')
       : plate().rows.length +
-        ' ingredient' +
+        tr(' ingredient') +
         (plate().rows.length === 1 ? '' : 's')
     root.querySelector('#calcOutside').disabled = invalid
     const recipe = root.querySelector('.recipeButton')
@@ -118,13 +121,13 @@ export function calculator(root, { btn, modal, notify }) {
   }
   function draw() {
     const rows = plate().rows
-    root.innerHTML = `<div class="line heading"><div><h1>Nutrition calculator</h1><p>Enter what you’re eating. Portions stay as you set them.</p></div>
- <div class="switch mealTabs">${meals.map((m, i) => btn('calcMeal ' + i, (state.plates[i].rows.length ? '✓ ' : '') + m, state.index === i ? 'active' : '')).join('')}</div></div>
- <div class="layout"><section class="ingredients"><div class="line"><h2>${meals[state.index]} ingredients</h2>${btn('calcAdd', icon('plus') + ' Add ingredient', 'primary')}</div>
+    root.innerHTML = `<div class="line heading"><div><h1>${tr('Nutrition calculator')}</h1><p>${tr('Enter what you’re eating. Portions stay as you set them.')}</p></div>
+ <div class="switch mealTabs">${meals.map((m, i) => btn('calcMeal ' + i, (state.plates[i].rows.length ? '✓ ' : '') + tr(m), state.index === i ? 'active' : '')).join('')}</div></div>
+ <div class="layout"><section class="ingredients"><div class="line"><h2>${tr(meals[state.index])}${tr(' ingredients')}</h2>${btn('calcAdd', icon('plus') + tr(' Add ingredient'), 'primary')}</div>
  ${
    rows.length
-     ? `<div class="calcTable"><table><thead><tr><th>Ingredient</th><th>Quantity</th><th>kcal</th><th>Protein (g)</th><th>Carbs (g)</th><th>Fat (g)</th><th></th></tr></thead><tbody>${rows.map(({ food: f, q }, i) => `<tr><td><button data-a="info ${foods.indexOf(f)}" class="calcFood"><img alt="" src="foods/${f.icon}.png"><span>${f.name}<small>${f.note}</small></span></button></td><td><label><input data-amount="${i}" aria-label="${f.name} quantity" type="number" min="0" step="any" required value="${q ?? ''}"><span></span></label></td>${'<td data-value></td>'.repeat(4)}<td>${btn('calcRemove ' + i, icon('trash'), 'square', 'Remove ' + f.name)}</td></tr>`).join('')}</tbody></table></div>`
-     : `<div class="calcEmpty"><h2>What’s on your plate?</h2><p>Search all ${foods.length} ingredients or start with a favorite.</p><div>${[
+     ? `<div class="calcTable"><table><thead><tr><th>${tr('Ingredient')}</th><th>${tr('Quantity')}</th><th>kcal</th><th>${tr('Protein (g)')}</th><th>${tr('Carbs (g)')}</th><th>${tr('Fat (g)')}</th><th></th></tr></thead><tbody>${rows.map(({ food: f, q }, i) => `<tr><td><button data-a="info ${foods.indexOf(f)}" class="calcFood"><img alt="" src="foods/${f.icon}.png"><span>${foodText(f.name)}<small>${foodText(f.note)}</small></span></button></td><td><label><input data-amount="${i}" aria-label="${foodText(f.name)}${tr(' quantity')}" type="number" min="0" step="any" required value="${q ?? ''}"><span></span></label></td>${'<td data-value></td>'.repeat(4)}<td>${btn('calcRemove ' + i, icon('trash'), 'square', tr('Remove ') + foodText(f.name))}</td></tr>`).join('')}</tbody></table></div>`
+     : `<div class="calcEmpty"><h2>${tr('What’s on your plate?')}</h2><p>${tr('Search all ')}${foods.length}${tr(' ingredients or start with a favorite.')}</p><div>${[
          'Chicken',
          'Rice',
          'Eggs',
@@ -139,16 +142,16 @@ export function calculator(root, { btn, modal, notify }) {
              '<img alt="" src="foods/' +
                foods[i].icon +
                '.png">' +
-               name +
+               foodText(name) +
                icon('plus'),
              'outline',
            )
          })
          .join('')}</div></div>`
  }
- <div class="line bottom"><small>Use the weight and preparation shown for each ingredient.</small>${rows.length ? btn('calcClear', 'Clear meal', 'outline') : ''}</div></section>
- <section class="summary"><div class="line"><h2>${day ? 'Day totals' : meals[state.index] + ' totals'}</h2><div class="switch">${btn('calcView meal', 'Meal', day ? '' : 'on')}${btn('calcView day', 'Day', day ? 'on' : '')}</div></div>
- <p id="countCalc"></p><div id="numbers" aria-live="polite"></div>${rows.length ? recipeButton(state.index) : ''}<div class="tip bottom"><b>About these estimates</b><p>Totals use the quantities you enter, including fractions. Day totals include all four tabs and extras. Your goal plan stays separate.</p>${btn('label', icon('plus') + ' Outside meals' + (state.extras.length ? ' (' + state.extras.length + ')' : ''), 'text', '', 'id="calcOutside"')}</div></section></div>`
+ <div class="line bottom"><small>${tr('Use the weight and preparation shown for each ingredient.')}</small>${rows.length ? btn('calcClear', tr('Clear meal'), 'outline') : ''}</div></section>
+ <section class="summary"><div class="line"><h2>${day ? tr('Day totals') : tr(meals[state.index]) + tr(' totals')}</h2><div class="switch">${btn('calcView meal', tr('Meal'), day ? '' : 'on')}${btn('calcView day', tr('Day'), day ? 'on' : '')}</div></div>
+ <p id="countCalc"></p><div id="numbers" aria-live="polite"></div>${rows.length ? recipeButton(state.index) : ''}<div class="tip bottom"><b>${tr('About these estimates')}</b><p>${tr('Totals use the quantities you enter, including fractions. Day totals include all four tabs and extras. Your goal plan stays separate.')}</p>${btn('label', icon('plus') + tr(' Outside meals') + (state.extras.length ? ' (' + state.extras.length + ')' : ''), 'text', '', 'id="calcOutside"')}</div></section></div>`
     update()
   }
   root.oninput = (e) => {
@@ -178,9 +181,9 @@ export function calculator(root, { btn, modal, notify }) {
         const all = a === 'calcReset'
         return modal(
           all
-            ? 'Clear calculator?'
-            : 'Clear ' + meals[state.index].toLowerCase() + '?',
-          `<p>This removes ${all ? 'all calculator meals and extras' : 'this meal’s ingredients'}. Your goal plan stays saved.</p><div class="line">${btn('close', 'Cancel', 'outline')}${btn(all ? 'calcEmpty' : 'calcEmptyMeal', 'Clear', 'primary')}</div>`,
+            ? tr('Clear calculator?')
+            : tr('Clear ') + tr(meals[state.index]).toLowerCase() + '?',
+          `<p>${tr('This removes ')}${all ? tr('all calculator meals and extras') : tr('this meal’s ingredients')}${tr('. Your goal plan stays saved.')}</p><div class="line">${btn('close', tr('Cancel'), 'outline')}${btn(all ? 'calcEmpty' : 'calcEmptyMeal', tr('Clear'), 'primary')}</div>`,
         )
       }
       case 'calcEmpty':
