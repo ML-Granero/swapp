@@ -70,7 +70,7 @@ test('last plate gets the balance and no negative targets', () => {
     p.logged = true
     add(p, 'Eggs', 2)
   })
-  assert.equal(allocate(s)[3][0], 1532)
+  assert.equal(allocate(s)[3][0], 1535)
   s.goal = [100, 1, 1, 1]
   assert.deepEqual(allocate(s)[3], zero())
 })
@@ -115,4 +115,44 @@ test('small excesses stay lime, larger ones turn yellow then orange, never error
   assert.equal(grade(221, 200, 0), 'orange')
   assert.equal(grade(0.5, 0, 1), 'lime')
   assert.equal(grade(200, 0, 2), 'orange')
+})
+import { search, groups, migrate } from '../public/foods.js'
+import { existsSync } from 'node:fs'
+test('each family is searchable, with unique names, complete macros and illustrations', () => {
+  assert.equal(groups.length, 10)
+  assert.equal(new Set(foods.map((f) => f.name)).size, foods.length)
+  for (const [i, f] of foods.entries()) {
+    assert.ok(search(f.group, f.family, f.name).includes(i))
+    assert.ok(
+      f.values.length === 4 &&
+        f.values.every((x) => x >= 0 && Number.isFinite(x)),
+    )
+    assert.ok(f.min > 0 && f.min <= f.max && f.step > 0 && f.basis > 0)
+    assert.ok(
+      existsSync(
+        new URL('../public/foods/' + f.icon + '.png', import.meta.url),
+      ),
+    )
+    assert.ok(f.fdc || f.name === 'Pie dough')
+  }
+  assert.ok(search(5, '', 'garbanzos').length)
+  assert.ok(search(3, '', 'jalapeno').length)
+  assert.ok(search(0, 'Beef').every((i) => foods[i].family === 'Beef'))
+})
+test('old sessions retain fixed quantities and split the former protein group', () => {
+  const p = {
+    rows: ['Chicken', 'Eggs', 'Salmon', 'Black beans'].map((name) => ({
+      food: { name },
+      group: 0,
+      q: 100,
+      lock: true,
+    })),
+  }
+  migrate(p)
+  migrate(p)
+  assert.equal(p.rows.length, 10)
+  assert.deepEqual(
+    p.rows.filter((r) => r.lock).map((r) => r.food.name),
+    ['Chicken', 'Salmon', 'Eggs', 'Black beans'],
+  )
 })

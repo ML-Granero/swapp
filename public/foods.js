@@ -1,310 +1,61 @@
-// Values per 100 g or 100 ml, except where a different basis is given.
-// Examples for development, independent of the FatSecret database.
+import catalog from './catalog.js'
 export const groups = [
-  'Protein',
+  'Meat',
+  'Fish & seafood',
+  'Eggs & dairy',
   'Vegetables',
   'Fruit',
-  'Breads & cereals',
-  'Liquids',
+  'Legumes',
+  'Rice & grains',
+  'Bread',
+  'Oils',
+  'Drinks',
 ]
-const food = (
-  group,
-  icon,
-  name,
-  note,
-  values,
-  min,
-  max,
-  step,
-  unit = 'g',
-  basis = 100,
-) => ({
-  group,
-  icon,
-  name,
-  note,
-  values,
-  min,
-  max,
-  step,
-  unit,
-  basis,
+export const foods = catalog.map(
+  ([
+    group,
+    family,
+    icon,
+    name,
+    note,
+    values,
+    min,
+    max,
+    step,
+    unit,
+    basis,
+    fdc,
+    aliases,
+  ]) => ({
+    group,
+    family,
+    icon,
+    name,
+    note,
+    values,
+    min,
+    max,
+    step,
+    unit,
+    basis,
+    fdc,
+    aliases,
+  }),
+)
+foods.push({
+  group: 7,
+  family: 'Dough',
+  icon: 'bowl_with_spoon',
+  name: 'Pie dough',
+  note: 'Example only. Unfilled 480 g sheet, 60 g per eighth. Check the package',
+  values: [250, 5.1, 31, 12],
+  min: 1,
+  max: 8,
+  step: 1,
+  unit: 'eighth',
+  basis: 1,
+  aliases: 'masa tarta',
 })
-export const foods = [
-  food(
-    0,
-    'poultry_leg',
-    'Chicken',
-    'Roasted breast, cooked weight without skin or bone',
-    [165, 31, 0, 3.6],
-    50,
-    250,
-    5,
-  ),
-  food(
-    0,
-    'egg',
-    'Eggs',
-    'Large boiled eggs without shells, about 50 g each',
-    [78, 6.3, 0.6, 5.3],
-    1,
-    4,
-    1,
-    'egg',
-    1,
-  ),
-  food(
-    0,
-    'fish',
-    'Salmon',
-    'Baked fillet, cooked flesh only',
-    [206, 22.1, 0, 12.4],
-    50,
-    250,
-    5,
-  ),
-  food(
-    0,
-    'cut_of_meat',
-    'Steak',
-    'Grilled sirloin, trimmed and boneless',
-    [206, 29, 0, 9],
-    50,
-    250,
-    5,
-  ),
-  food(
-    0,
-    'shrimp',
-    'Shrimp',
-    'Cooked and peeled',
-    [99, 24, 0.2, 0.3],
-    40,
-    250,
-    5,
-  ),
-  food(
-    0,
-    'beans',
-    'Black beans',
-    'Cooked and drained',
-    [132, 8.9, 23.7, 0.5],
-    40,
-    250,
-    10,
-  ),
-  food(
-    0,
-    'bowl_with_spoon',
-    'Tofu',
-    'Firm, drained',
-    [144, 17.3, 2.8, 8.7],
-    50,
-    300,
-    10,
-  ),
-  food(
-    0,
-    'glass_of_milk',
-    'Greek yogurt',
-    'Plain, nonfat',
-    [59, 10.2, 3.6, 0.4],
-    50,
-    300,
-    10,
-  ),
-  food(
-    1,
-    'tomato',
-    'Tomato',
-    'Raw, stem removed',
-    [18, 0.9, 3.9, 0.2],
-    30,
-    250,
-    10,
-  ),
-  food(
-    1,
-    'green_salad',
-    'Lettuce',
-    'Raw leaves, no dressing',
-    [15, 1.4, 2.9, 0.2],
-    20,
-    150,
-    10,
-  ),
-  food(1, 'carrot', 'Carrot', 'Raw, trimmed', [41, 0.9, 9.6, 0.2], 30, 200, 10),
-  food(
-    1,
-    'broccoli',
-    'Broccoli',
-    'Steamed and drained',
-    [35, 2.4, 7.2, 0.4],
-    40,
-    250,
-    10,
-  ),
-  food(
-    1,
-    'potato',
-    'Potato',
-    'Boiled potato, peeled',
-    [87, 1.9, 20.1, 0.1],
-    50,
-    350,
-    10,
-  ),
-  food(
-    1,
-    'roasted_sweet_potato',
-    'Sweet potato',
-    'Baked flesh only',
-    [90, 2, 20.7, 0.2],
-    50,
-    350,
-    10,
-  ),
-  food(
-    2,
-    'red_apple',
-    'Apple',
-    'Raw with skin, core removed',
-    [52, 0.3, 13.8, 0.2],
-    50,
-    250,
-    10,
-  ),
-  food(
-    2,
-    'banana',
-    'Banana',
-    'Raw, without peel',
-    [89, 1.1, 22.8, 0.3],
-    50,
-    200,
-    10,
-  ),
-  food(
-    2,
-    'blueberries',
-    'Blueberries',
-    'Fresh berries',
-    [57, 0.7, 14.5, 0.3],
-    30,
-    200,
-    10,
-  ),
-  food(
-    2,
-    'avocado',
-    'Avocado',
-    'Flesh only, no pit or skin',
-    [160, 2, 8.5, 14.7],
-    25,
-    200,
-    5,
-  ),
-  food(
-    3,
-    'bread',
-    'Wheat bread',
-    'Whole wheat, 35 g per slice',
-    [88, 4.4, 15.1, 1.2],
-    1,
-    4,
-    0.5,
-    'slice',
-    1,
-  ),
-  food(
-    3,
-    'cooked_rice',
-    'Rice',
-    'White rice, cooked weight',
-    [130, 2.7, 28.2, 0.3],
-    50,
-    350,
-    10,
-  ),
-  food(
-    3,
-    'bowl_with_spoon',
-    'Oats',
-    'Dry rolled oats',
-    [379, 13.2, 67.7, 6.5],
-    20,
-    120,
-    5,
-  ),
-  food(
-    3,
-    'spaghetti',
-    'Spaghetti',
-    'Cooked and drained, no sauce',
-    [158, 5.8, 30.9, 0.9],
-    50,
-    350,
-    10,
-  ),
-  food(
-    3,
-    'bread',
-    'Tortilla',
-    'One 30 g corn tortilla',
-    [65, 1.7, 13.5, 0.9],
-    1,
-    4,
-    1,
-    'tortilla',
-    1,
-  ),
-  food(
-    3,
-    'bowl_with_spoon',
-    'Pie dough',
-    'Unfilled raw dough. Example 480 g sheet, 60 g per eighth. Check the label.',
-    [250, 5.1, 31, 12],
-    1,
-    8,
-    1,
-    'eighth',
-    1,
-  ),
-  food(
-    4,
-    'olive',
-    'Olive oil',
-    'Measured oil, 5 ml per teaspoon',
-    [40, 0, 0, 4.5],
-    5,
-    30,
-    5,
-    'ml',
-    5,
-  ),
-  food(
-    4,
-    'glass_of_milk',
-    'Milk',
-    'Whole dairy milk',
-    [62, 3.2, 4.8, 3.4],
-    50,
-    400,
-    25,
-    'ml',
-  ),
-  food(
-    4,
-    'red_apple',
-    'Apple juice',
-    'Unsweetened juice',
-    [46, 0.1, 11.3, 0.1],
-    50,
-    300,
-    25,
-    'ml',
-  ),
-]
 export function portion(f, q) {
   if (f.unit === 'eighth')
     return (
@@ -314,9 +65,39 @@ export function portion(f, q) {
       ' g'
     )
   return (
-    q +
-    ' ' +
-    f.unit +
-    (['egg', 'slice', 'tortilla'].includes(f.unit) && q !== 1 ? 's' : '')
+    q + ' ' + f.unit + (!['g', 'ml'].includes(f.unit) && q !== 1 ? 's' : '')
   )
+}
+const clean = (s) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+const terms = foods.map((f) =>
+  clean([f.name, f.aliases, f.family, groups[f.group], f.note].join(' ')),
+)
+export function search(group = -1, family = '', query = '') {
+  const words = clean(query).split(/\s+/)
+  return foods.flatMap((f, i) =>
+    (group < 0 || group === f.group) &&
+    (!family || family === f.family) &&
+    words.every((w) => terms[i].includes(w))
+      ? [i]
+      : [],
+  )
+}
+export function migrate(p) {
+  if (p.rows.some((r) => r.group >= 5)) return
+  const rows = p.rows.filter((r) => r.food)
+  for (const r of rows) {
+    const match = foods.find((f) => f.name === r.food.name)
+    r.group = match.group
+    r.food = { ...r.food, group: r.group, family: match.family }
+  }
+  groups.forEach((_, g) => {
+    if (!rows.some((r) => r.group === g))
+      rows.push({ group: g, food: null, q: 0, lock: false })
+  })
+  p.rows = rows.sort((a, b) => a.group - b.group)
 }

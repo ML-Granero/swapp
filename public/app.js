@@ -1,4 +1,4 @@
-import { foods, groups, portion } from './foods.js'
+import { foods, groups, portion, search, migrate } from './foods.js'
 import {
   meals,
   defaults,
@@ -43,6 +43,7 @@ let session = null,
   toastTimer
 try {
   session = JSON.parse(sessionStorage.getItem(key))
+  session?.plates.forEach(migrate)
 } catch {}
 function save() {
   try {
@@ -187,7 +188,17 @@ function begin(example = false) {
     plates,
     index: editing ? session.index : example ? 1 : 0,
   }
-  if (example) current().rows.forEach((r, i) => pick(r, [0, 8, 16, 19, 24][i]))
+  if (example)
+    for (const name of [
+      'Chicken',
+      'Tomato',
+      'Blueberries',
+      'Rice',
+      'Olive oil',
+    ]) {
+      const i = foods.findIndex((f) => f.name === name)
+      pick(current().rows[foods[i].group], i)
+    }
   draft = null
   tab = 'meal'
   draw()
@@ -196,11 +207,8 @@ function pick(r, index) {
   const food = foods[index]
   Object.assign(r, { food, lock: false, q: food?.min || 0 })
 }
-function list(g) {
-  return foods.map((f, i) => (f.group === g ? i : -1)).filter((i) => i >= 0)
-}
 function reel(r, i, p) {
-  const options = list(r.group),
+  const options = search(r.group, r.family),
     j = options.findIndex((k) => foods[k].name === r.food?.name)
   const at = (d) =>
     options[
@@ -216,10 +224,10 @@ function reel(r, i, p) {
       img(foods[k].icon) + foods[k].name,
       'option',
       '',
-      '' + (r.lock || p.logged ? 'disabled' : ''),
+      r.lock || p.logged || options.length === 1 ? 'disabled' : '',
     )
-  const disabled = r.lock || p.logged ? 'disabled' : ''
-  return `<div class="reel" data-row="${i}"><div class="category">${groups[r.group]}${btn('add ' + r.group, icon('plus'), 'square', 'Add ' + groups[r.group] + ' row', p.logged || p.rows.filter((x) => x.group === r.group).length >= 6 ? 'disabled' : '')}</div>
+  const disabled = r.lock || p.logged || options.length === 1 ? 'disabled' : ''
+  return `<div class="reel" data-row="${i}"><div class="category">${btn('library ' + i, groups[r.group] + (r.family ? '<small>' + r.family + '</small>' : ''), 'browse', 'Browse ' + groups[r.group], r.lock || p.logged ? 'disabled' : '')}${btn('add ' + r.group, icon('plus'), 'square', 'Add ' + groups[r.group] + ' row', p.logged || p.rows.filter((x) => x.group === r.group).length >= 6 ? 'disabled' : '')}</div>
  ${btn('pick ' + i + ' ' + at(-1), '‹', 'arrow', 'Previous ' + groups[r.group], disabled)}
  ${option(at(-1))}
  ${r.food ? btn('portion ' + i, img(r.food.icon) + `<span>${r.food.name}<small>${portion(r.food, r.q)}</small></span>`, 'center selected') : btn('library ' + i, p.logged ? 'Empty' : icon('plus') + ' Choose', 'center', '', p.logged ? 'disabled' : '')}
@@ -242,6 +250,7 @@ function counters(t, g) {
     .join('')
 }
 function draw() {
+  const scroll = $('.reels')?.scrollTop || 0
   const { plates, goal, day, index } = session,
     p = current(),
     targets = refresh(session),
@@ -286,52 +295,98 @@ function draw() {
             ? 'Select a center tile to change the portion or check how to weigh it.'
             : 'Choose a center tile or click a food to start. Only the center column counts.'
   main.innerHTML = `<div class="line heading"><div><h1>${p.logged ? 'Review' : 'Build'} ${meals[p.id].toLowerCase()}</h1><p>${p.logged ? 'Logged' : 'Target'} · ${metrics(target)}</p></div><div class="switch mealTabs">${plates.map((m, i) => btn('meal ' + i, (m.logged ? '✓ ' : '') + meals[m.id], i === index ? 'active' : '')).join('')}</div></div>
- <div class="layout"><section class="picker"><div class="line"><h2>Ingredients</h2>${btn('facts', 'Nutrition by ingredient', 'outline', '', active(p).length ? '' : 'disabled')}</div>
+ <div class="layout"><section class="picker"><div class="line"><h2>Ingredients</h2><select id="jump" aria-label="Jump to category"><option value="">Jump to…</option>${groups.map((name, g) => '<option value="' + g + '">' + name + '</option>').join('')}</select>${btn('facts', 'Nutrition by ingredient', 'outline', '', active(p).length ? '' : 'disabled')}</div>
  <div class="columns"><span>Category</span><span>On your plate</span><span>Lock</span></div>
- ${p.rows.map((r, i) => reel(r, i, p)).join('')}
+ <div class="reels">${p.rows.map((r, i) => reel(r, i, p)).join('')}</div>
  <div class="bottom"><p class="tip ${warnings.length ? gradeForGap : size === 'larger' ? 'warn' : ''}" role="status">${msg}</p>
  <div class="line">${btn('edit', icon('sliders') + ' Edit targets', 'outline')}${btn('log', (p.logged ? 'Edit' : 'Log') + ' ' + meals[p.id].toLowerCase() + (p.logged ? '' : icon('arrow')), 'primary', '', active(p).length ? '' : 'disabled')}</div></div></section>
  <section class="summary"><div class="line"><h2>${daily ? 'Day forecast' : p.logged ? 'Logged plate' : 'Plate totals'}</h2>${day ? `<div class="switch">${btn('view meal', 'Meal', !daily ? 'on' : '')}${btn('view day', 'Day', daily ? 'on' : '')}</div>` : ''}</div>
  <p>${daily ? 'All planned and logged ingredients' : p.logged ? 'Amounts saved for this meal' : 'Compared with your ' + meals[p.id].toLowerCase() + ' targets'}</p>
  <div aria-live="polite">${counters(preview, limit)}</div>
  <div class="tip bottom"><b>${day ? 'Day total · ' + kcal(all[0]) : 'Plate total · ' + kcal(t[0])}</b><p>${day ? plates.filter((x) => x.logged).length + ' of ' + plates.length + ' meals logged · ' + (all[0] > goal[0] ? kcal(all[0] - goal[0]) + ' over' : kcal(goal[0] - all[0]) + ' left') : 'Portions adjust as you swap.'}</p>${day ? btn('overview', 'Review day ' + icon('arrow'), 'text') : ''}</div></section></div>
- <p class="hint">Use the arrows or scroll sideways to swap. Select + to add up to six rows per category.</p>`
+ <p class="hint">Scroll down for all ten categories. Click a category to search or filter swaps. Use + for up to six rows each.</p>`
+  $('.reels').scrollTop = scroll
+  $('#jump').onchange = (e) => {
+    if (e.target.value === '') return
+    const i = p.rows.findIndex((r) => r.group === +e.target.value)
+    const el = $('[data-row="' + i + '"]')
+    $('.reels').scrollTop = el.offsetTop - $('.reels').offsetTop
+    el.querySelector('.center').focus({ preventScroll: true })
+    e.target.value = ''
+  }
   save()
 }
-function library(i) {
+let filter = -1,
+  family = '',
+  query = ''
+function library(i, back = false) {
   libRow = i
   const r = i == null ? null : current().rows[i]
+  if (!back) {
+    filter = r?.group ?? -1
+    family = r?.family || ''
+    query = ''
+  }
   modal(
     r ? groups[r.group] : 'Ingredient library',
-    `<p>${r ? 'Choose an ingredient for this row.' : 'Select an ingredient to see serving sizes and nutrition.'}</p>
- <input placeholder="Search ingredients" id="query" type="search" aria-label="Search ingredients">
- <div id="results"></div><small>Example ingredients · Estimates vary by preparation and brand.</small>`,
+    `
+ <p>${r ? 'Choose a food. Your subgroup filter also applies to sideways swaps.' : 'Browse ' + foods.length + ' ingredients and check serving sizes.'}</p>
+ <input placeholder="Search ingredients or cuts" id="query" type="search" aria-label="Search ingredients">
+ <div class="filters">${r ? '' : '<select aria-label="Category" id="category"><option value="-1">All categories</option>' + groups.map((g, k) => '<option value="' + k + '">' + g + ' (' + search(k).length + ')</option>').join('') + '</select>'}
+ <select aria-label="Subgroup" id="family"></select></div>
+ <small id="count"></small><div id="results"></div><small>USDA SR Legacy · Pie dough uses example values</small>`,
   )
+  $('#query').value = query
+  if (!r) {
+    $('#category').value = filter
+    $('#category').onchange = (e) => {
+      filter = +e.target.value
+      family = ''
+      families()
+    }
+  }
+  $('#family').onchange = (e) => {
+    family = e.target.value
+    results()
+  }
+  families()
+  $('#query').focus()
+}
+function families() {
+  const list = [...new Set(search(filter).map((i) => foods[i].family))]
+  $('#family').innerHTML =
+    '<option value="">All subgroups</option>' +
+    list.map((x) => '<option>' + x + '</option>').join('')
+  $('#family').value = family
   results()
 }
 function results() {
-  const q = $('#query').value.toLowerCase(),
-    r = libRow == null ? null : current().rows[libRow]
+  query = $('#query').value
+  const ids = search(filter, family, query)
+  $('#count').textContent = ids.length + ' results'
   $('#results').innerHTML =
-    foods
-      .map((f, i) =>
-        (!r || r.group === f.group) &&
-        (f.name + ' ' + f.note + ' ' + groups[f.group])
-          .toLowerCase()
-          .includes(q)
-          ? btn(
-              r ? 'pick ' + libRow + ' ' + i : 'info ' + i,
-              img(f.icon) +
-                '<span>' +
-                f.name +
-                '<small>' +
-                f.note +
-                '</small></span>',
-              'item',
-            )
-          : '',
-      )
-      .join('') || '<p>No results. Try another ingredient.</p>'
+    ids
+      .map((i) => {
+        const f = foods[i]
+        return btn(
+          libRow == null ? 'info ' + i : 'select ' + libRow + ' ' + i,
+          img(f.icon) +
+            '<span>' +
+            f.name +
+            '<small>' +
+            f.family +
+            ' · ' +
+            f.note +
+            '</small></span><small class="amount">' +
+            kcal(values({ food: f }, f.min)[0]) +
+            '<br>' +
+            portion(f, f.min) +
+            '</small>',
+          'item',
+        )
+      })
+      .join('') || '<p>No matches. Try another term or change the filters.</p>'
+  $('#results').scrollTop = 0
 }
 function detail(i, info = false) {
   const p = session && current(),
@@ -348,8 +403,8 @@ function detail(i, info = false) {
  <label>Maximum <input id="max" type="number" min="${f.step}" max="${f.unit === 'g' || f.unit === 'ml' ? 1000 : f.unit === 'eighth' ? 8 : 12}" step="${f.step}" value="${f.max}"></label></details>`
      : ''
  }
- <p id="nutrition"></p><div id="provider"></div>
- ${r && !p.logged ? `<div class="line">${btn('auto ' + i, 'Auto balance', 'outline')}${btn('saveQty ' + i, icon('lock') + ' Save and lock', 'primary')}</div>` : info ? btn('library', 'Back to library', 'outline') : ''}`,
+ <p class="small">${f.source ? 'FatSecret' : f.fdc ? '<a href="https://fdc.nal.usda.gov/food-details/' + f.fdc + '/nutrients" target="_blank" rel="noopener">USDA FoodData Central · ' + f.fdc + ' ↗</a>' : 'Example values'}</p><p id="nutrition"></p><div id="provider"></div>
+ ${r && !p.logged ? `<div class="line">${btn('auto ' + i, 'Auto balance', 'outline')}${btn('saveQty ' + i, icon('lock') + ' Save and lock', 'primary')}</div>` : info ? btn('back', 'Back to library', 'outline') : ''}`,
   )
   function preview() {
     const q = $('#qty') ? +$('#qty').value : (r?.q ?? f.min)
@@ -364,7 +419,23 @@ function detail(i, info = false) {
     !p.logged &&
     f.unit === 'g' &&
     providerAvailable &&
-    !['Steak', 'Greek yogurt', 'Sweet potato'].includes(f.name)
+    [
+      'Chicken',
+      'Tomato',
+      'Lettuce',
+      'Carrot',
+      'Banana',
+      'Apple',
+      'Blueberries',
+      'Avocado',
+      'Black beans',
+      'Rice',
+      'Spaghetti',
+      'Oats',
+      'Tofu',
+      'Shrimp',
+      'Salmon',
+    ].includes(f.name)
   ) {
     $('#provider').innerHTML =
       btn('lookup ' + i, 'Check FatSecret', 'outline') +
@@ -496,6 +567,8 @@ function act(action) {
     case 'cancel':
       draft = null
       break
+    case 'back':
+      return library(null, true)
     case 'library':
       return library(b == null ? null : i)
     case 'info':
@@ -509,6 +582,7 @@ function act(action) {
       if (!setQty(i, a === 'saveQty')) return
       break
     case 'meal':
+      $('.reels').scrollTop = 0
       session.index = i
       tab = 'meal'
       break
@@ -517,8 +591,12 @@ function act(action) {
       break
     case 'add': {
       const pos = p.rows.findLastIndex((r) => r.group === i)
-      if (!p.logged && p.rows.filter((r) => r.group === i).length < 6)
+      if (!p.logged && p.rows.filter((r) => r.group === i).length < 6) {
         p.rows.splice(pos + 1, 0, row(i))
+        draw()
+        $('[data-row="' + (pos + 1) + '"]').scrollIntoView({ block: 'nearest' })
+        return
+      }
       break
     }
     case 'clear':
@@ -526,14 +604,17 @@ function act(action) {
         p.rows.splice(i, 1)
       else p.rows[i] = row(r.group)
       break
+    case 'select':
     case 'pick':
-      if (p.logged || r.lock) return
+      if (p.logged || r.lock || foods[Number(c)]?.group !== r.group) return
+      if (a === 'select') r.family = family
       pick(r, Number(c))
       break
     case 'lock':
       r.lock = !r.lock
       break
     case 'log':
+      $('.reels').scrollTop = 0
       if (!p.logged) p.loggedTarget = allocate(session)[session.index]
       p.logged = !p.logged
       if (p.logged) {

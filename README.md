@@ -6,7 +6,7 @@ Plan one plate or up to four meals. Pick individual ingredients and see how ever
 
 ## Try it
 
-Run `npm start` with Node.js 22.9 or later. Open [localhost:3000](http://127.0.0.1:3000). No dependencies or API keys are needed for the illustrated example library. Run `npm test` for the unit and HTTP tests.
+Run `npm start` with Node.js 22.9 or later. Open [localhost:3000](http://127.0.0.1:3000). No dependencies or API keys are needed for the illustrated ingredient library. Run `npm test` for the unit and HTTP tests.
 
 1. Set targets and choose **Save and plan**, or choose **Try an example** for a filled lunch.
 2. Click the center to search, select a neighboring ingredient, scroll horizontally or use the arrow keys. Only the center column counts. Add up to six rows per category with **+**.
@@ -38,7 +38,7 @@ Swapp is an adult planning tool. Example targets and ingredient estimates cannot
 
 ## Data and hosting
 
-Example plans use tab-scoped session storage. There is no account or meal history. The starter values are illustrative and independent of FatSecret. Food preparation and product labels matter.
+Plans use tab-scoped session storage. There is no account or meal history. The bundled catalog is independent of FatSecret. Food preparation and product labels matter.
 
 For optional per-ingredient lookup, obtain [FatSecret OAuth credentials](https://platform.fatsecret.com/docs/guides/authentication/oauth2), configure any required outbound IP allowlist and set FATSECRET_CLIENT_ID and FATSECRET_CLIENT_SECRET in a private .env file or Vercel server environment. Restart or redeploy. Select an eligible gram-based ingredient, then **Check FatSecret**. The server uses basic scope, matches selected exact names in ingredient.js, verifies the detail record and scales a complete gram serving. No match leaves the example values in place. Verify provider entries, terms, [attribution](https://platform.fatsecret.com/attribution), and request limits before enabling public use. Powered by [fatsecret Platform API](https://platform.fatsecret.com).
 
@@ -47,3 +47,9 @@ Live lookup sends the ingredient name to the server and a catalog query and ID t
 ## License
 
 [MIT](LICENSE) for Swapp. [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) illustrations retain their [MIT notice](public/foods/LICENSE.txt). DM Sans is distributed under the [SIL Open Font License](public/dm-LICENSE.txt). FatSecret data and service terms are separate.
+
+## Ingredient library
+
+The ten rows cover meat, fish and seafood, eggs and dairy, vegetables, fruit, legumes, rice and grains, bread, oils and drinks. Use **Jump to** to reach a row. Click its category name to search or restrict swaps to a subgroup. Select **All subgroups** and pick a new ingredient to remove the filter.
+
+The catalog contains 527 entries from [USDA FoodData Central, SR Legacy](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip) and one illustrative pie dough. Counts include different preparations and cuts. Each USDA entry links to its source. The nutrition vector uses USDA nutrient IDs 1008, 1003, 1005 and 1004 in that order. Weight entries use 100 g of edible material. Counted units use the weight in the description. For drinks and oils we scale the USDA portion weight using approximate kitchen volumes of 240 ml per cup, 30 ml per fluid ounce, 15 ml per tablespoon and 5 ml per teaspoon. The serving ranges are editable planning choices. Recipe suggestions and complete coverage of every local variety are outside this version.
