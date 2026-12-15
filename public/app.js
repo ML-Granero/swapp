@@ -119,6 +119,7 @@ const row = (group) => ({ group, food: null, lock: false, q: 0 })
 function setup(edit = false) {
   draft = {
     editing: edit,
+    extras: structuredClone(session?.extras ?? []),
     day: session?.day ?? true,
     goal: session?.goal.slice() ?? start.slice(),
     selected: session?.plates.map((p) => p.id) ?? [0, 1, 2, 3],
@@ -141,6 +142,20 @@ function drawSetup() {
  <div class="tip bottom"><b>${day ? 'How the split works' : 'Planning one meal'}</b><p>${day ? 'Logging a meal updates the remaining targets. Locked quantities and minimum portions stay in place.' : 'You can swap ingredients and lock portions without setting a full day’s goals.'}</p></div></section></div>`
   drawSplit()
 }
+function outsideButton(plan) {
+  const count = plan.extras?.length
+  return btn(
+    'label',
+    icon('plus') + ' Outside meals' + (count ? ' (' + count + ')' : ''),
+    'text',
+  )
+}
+function splitCalories() {
+  return Math.max(
+    0,
+    draft.goal[0] - (draft.day ? outsideTotal(draft.extras)[0] : 0),
+  )
+}
 function drawSplit() {
   const { selected, day, weights, goal } = draft
   const w = selected.reduce((s, i) => s + weights[i], 0)
@@ -149,12 +164,16 @@ function drawSplit() {
     selected
       .map(
         (i) =>
-          `<div class="line share"><i class="c${i}"></i><b>${meals[i]}</b><span>${fmt((100 * weights[i]) / w)}%</span><strong>${kcal((goal[0] * weights[i]) / w)}</strong></div>`,
+          `<div class="line share"><i class="c${i}"></i><b>${meals[i]}</b><span>${fmt((100 * weights[i]) / w)}%</span><strong>${kcal((splitCalories() * weights[i]) / w)}</strong></div>`,
       )
       .join('') +
     (day && selected.length > 1
       ? btn('adjust', icon('sliders') + ' Adjust split', 'text')
       : '')
+  $('#split').insertAdjacentHTML(
+    'beforeend',
+    `<div class="outsideActions">${outsideButton(draft)}${draft.extras.length ? '<small>' + kcal(outsideTotal(draft.extras)[0]) + (day ? ' already eaten' : ' separate from this meal') + '</small>' : ''}</div>`,
+  )
   const [k, p, c, f] = goal
   const block =
     goal.some((n) => !Number.isFinite(n) || n < 0 || n > 100000) ||
@@ -172,10 +191,10 @@ function drawSplit() {
   $('[data-a="begin"]').disabled = !!block
 }
 function adjust() {
-  const { selected, weights, goal } = draft
+  const { selected, weights } = draft
   modal(
     'Adjust the split',
-    `<p>Set each meal’s share of ${kcal(goal[0])}. The percentages should add up to 100.</p>
+    `<p>Set each meal’s share of ${kcal(splitCalories())}. The percentages should add up to 100.</p>
  ${selected.map((i) => `<label class="line share"><b>${meals[i]}</b><small>${selected.length === 4 ? bands[i].join('–') + '% guide' : ''}</small><input class="weight" type="number" min="1" max="100" step="0.1" value="${weights[i]}">%</label>`).join('')}
  <div id="advice"></div><div class="line">${btn('standard', 'Use default split', 'outline')}${btn('apply', 'Apply split', 'primary')}</div>`,
   )
@@ -192,7 +211,7 @@ function advice() {
     const i = draft.selected[j],
       size = guidance(i, w, 100)
     return size && ws.length === 4
-      ? `${meals[i]} is ${size} than the guide at ${kcal((draft.goal[0] * w) / 100)}. ${i === 2 && size === 'larger' ? 'You can shift some to breakfast or keep it here.' : ''}`
+      ? `${meals[i]} is ${size} than the guide at ${kcal((splitCalories() * w) / 100)}. ${i === 2 && size === 'larger' ? 'You can shift some to breakfast or keep it here.' : ''}`
       : ''
   })
   $('#advice').innerHTML =
@@ -207,7 +226,9 @@ function normalize() {
 }
 function begin(example = false) {
   if (example) {
+    const extras = draft.extras
     setup()
+    draft.extras = extras
   }
   const { day, goal, selected, weights, editing } = draft
   const plates = selected.map((id, i) => ({
@@ -225,7 +246,7 @@ function begin(example = false) {
     day,
     goal,
     plates,
-    extras: editing ? (session.extras ?? []) : [],
+    extras: draft.extras,
     index: editing ? session.index : example ? 1 : 0,
   }
   if (example)
@@ -382,7 +403,9 @@ function draw() {
   const preview = daily ? all : t,
     limit = daily ? goal : target
   const matched = preview.every((v, i) => Math.abs(v - limit[i]) < 1e-7)
-  const gap = dayTotal(session, minimum).map((v, i) => v - goal[i])
+  const gap = (day ? dayTotal(session, minimum) : minimum(p)).map(
+    (v, i) => v - goal[i],
+  )
   const size = plates.length === 4 && guidance(p.id, t[0], goal[0])
   const warnings = gap
     .map((v, i) =>
@@ -437,7 +460,7 @@ function draw() {
  <section class="summary"><div class="line"><h2>${daily ? 'Day forecast' : p.logged ? 'Logged plate' : 'Plate totals'}</h2>${day ? `<div class="switch">${btn('view meal', 'Meal', !daily ? 'on' : '')}${btn('view day', 'Day', daily ? 'on' : '')}</div>` : ''}</div>
  <p>${daily ? 'Planned meals, logged meals and outside foods' : p.logged ? 'Amounts saved for this meal' : 'Compared with your ' + meals[p.id].toLowerCase() + ' targets'}</p>
  <div aria-live="polite">${counters(preview, limit)}</div>
- <div class="tip bottom"><b>${day ? 'Day total · ' + kcal(all[0]) : 'Plate total · ' + kcal(t[0])}</b><p>${day ? plates.filter((x) => x.logged).length + ' of ' + plates.length + ' meals logged · ' + (all[0] > goal[0] ? kcal(all[0] - goal[0]) + ' over' : kcal(goal[0] - all[0]) + ' left') : 'Portions adjust as you swap.'}</p>${day ? '<div class="outsideActions">' + btn('label', icon('plus') + ' Outside meals' + (session.extras?.length ? ' (' + session.extras.length + ')' : ''), 'text') + btn('overview', 'Review day ' + icon('arrow'), 'text') + '</div>' : ''}</div></section></div>
+ <div class="tip bottom"><b>${day ? 'Day total · ' + kcal(all[0]) : 'Plate total · ' + kcal(t[0])}</b><p>${day ? plates.filter((x) => x.logged).length + ' of ' + plates.length + ' meals logged · ' + (all[0] > goal[0] ? kcal(all[0] - goal[0]) + ' over' : kcal(goal[0] - all[0]) + ' left') : session.extras?.length ? 'Plate + outside meals · ' + metrics(all) : 'Portions adjust as you swap.'}</p><div class="outsideActions">${outsideButton(session)}${day ? btn('overview', 'Review day ' + icon('arrow'), 'text') : ''}</div></div></section></div>
  <p class="hint">Click a category to filter, use the arrows to swap, or select + to add another row.</p>`
   $('.reels').scrollTop = scroll
   if (
@@ -682,12 +705,13 @@ function table(items) {
 }
 function labelDialog(index = -1) {
   const manual = calculating()
-  const entries = manual ? calc.entries() : (session.extras ??= [])
+  const plan = draft ?? session
+  const entries = manual ? calc.entries() : (plan.extras ??= [])
   const item = entries[index]
   modal(
     'Outside meals',
     `
- <p>${manual ? 'These foods count toward your calculator day only.' : 'Swapp adjusts open meals. Logged meals and locked portions stay fixed.'}</p>
+ <p>${manual ? 'These foods count toward your calculator day only.' : !plan.day ? 'Outside foods are tracked separately. Your plate target stays the same.' : 'Swapp adjusts open meals. Logged meals and locked portions stay fixed.'}</p>
  <div id="outsideList"></div>
  <form id="labelForm">
  <h3>${item ? 'Edit food' : 'Add food from a label'}</h3>
@@ -698,15 +722,16 @@ function labelDialog(index = -1) {
  ${names.map((name, i) => `<label>${name} (${units[i]})<input id="macro${i}" type="number" required min="0" step="any" inputmode="decimal" placeholder="0"></label>`).join('')}
  </div>
  <p class="tip" id="labelTotal" aria-live="polite"></p>
- <div class="line">${btn('close', 'Cancel', 'outline')}<button type="submit" class="primary">${item ? 'Save changes' : 'Add to day'}</button></div>
+ <div class="line">${btn('close', 'Cancel', 'outline')}<button type="submit" class="primary">${item ? 'Save changes' : manual || plan.day ? 'Add to day' : 'Add outside food'}</button></div>
  </form>`,
   )
   const list = $('#outsideList')
   function commit() {
     dialog.close()
     if (manual) calc.action('calcView', 'day')
+    else if (draft) drawSplit()
     else {
-      tab = 'day'
+      tab = session.day ? 'day' : 'meal'
       draw()
     }
   }

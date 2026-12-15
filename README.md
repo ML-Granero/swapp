@@ -70,6 +70,6 @@ Calculator entries are stored separately in the current tab. Changing calculator
 
 ## Outside meals
 
-In a daily plan or the nutrition calculator, choose **+ Outside meals** to enter a name and the calories, protein, carbs and fat printed on a package. Enter servings eaten (including fractions) for a per-serving label or grams eaten for a per-100-g label. If the numbers cover exactly what you ate, use one serving. Reopen the list to edit or remove entries.
+On the planner setup screen, in a saved plan or in the nutrition calculator, choose **+ Outside meals** to enter a name and the calories, protein, carbs and fat printed on a package. Enter servings eaten (including fractions) for a per-serving label or grams eaten for a per-100-g label. If the numbers cover exactly what you ate, use one serving. Reopen the list to edit or remove entries.
 
-Outside foods count once toward the day and take no meal slots. The planner adjusts open meals while preserving logged meals and locked quantities. Single-meal plans have no daily budget. The calculator has its own list and includes it in Day totals only. Entries stay in the current browser tab with their respective plans.
+Outside foods count once toward the day and take no meal slots. The planner adjusts open meals while preserving logged meals and locked quantities. Single-meal plans show a combined total for the plate and outside foods while keeping the plate target independent. The calculator has its own list and includes it in Day totals only. Entries stay in the current browser tab with their respective plans.
