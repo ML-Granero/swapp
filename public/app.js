@@ -45,7 +45,14 @@ let session = null,
   toastTimer
 try {
   session = JSON.parse(sessionStorage.getItem(key))
-  session?.plates.forEach(migrate)
+  session?.plates.forEach((plate) => {
+    const previous = active(plate).length
+    migrate(plate)
+    if (active(plate).length < previous)
+      notify(
+        'Drinks were removed from your saved plan. Review the updated totals.',
+      )
+  })
 } catch {}
 function save() {
   try {
@@ -201,7 +208,12 @@ function begin(example = false) {
   const plates = selected.map((id, i) => ({
     ...(editing
       ? session.plates[i]
-      : { id, logged: false, rows: groups.map((_, g) => row(g)) }),
+      : {
+          id,
+          catalogVersion: 2,
+          logged: false,
+          rows: groups.map((_, g) => row(g)),
+        }),
     weight: weights[id],
   }))
   session = {

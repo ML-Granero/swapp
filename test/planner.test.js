@@ -119,7 +119,7 @@ test('small excesses stay lime, larger ones turn yellow then orange, never error
 import { search, groups, migrate } from '../public/foods.js'
 import { existsSync } from 'node:fs'
 test('each family is searchable, with unique names, complete macros and illustrations', () => {
-  assert.equal(groups.length, 11)
+  assert.equal(groups.length, 10)
   assert.equal(new Set(foods.map((f) => f.name)).size, foods.length)
   for (const [i, f] of foods.entries()) {
     assert.ok(search(f.group, f.family, f.name).includes(i))
@@ -238,20 +238,34 @@ test('saved dairy moves out of drinks without changing portions or locks', () =>
   assert.equal(p.rows[2].lock, true)
   assert.equal(p.rows[2].q, 225)
   assert.equal(p.rows[9].food, null)
-  assert.equal(p.rows[10].group, 10)
-  assert.ok(search(9, '', 'Almond milk').length)
+  assert.equal(groups[9], 'Nuts & seeds')
+  assert.equal(search(-1, '', 'Orange juice').length, 0)
 })
 test('new foods have USDA data and appear in their intended categories', () => {
   for (const [group, query, name] of [
     [2, 'whey protein powder', 'Whey protein powder'],
     [5, 'soy protein powder', 'Soy protein powder'],
     [6, 'granola', 'Granola'],
-    [10, 'almendras', 'Almonds'],
-    [10, 'nueces', 'Walnuts'],
-    [10, 'chia', 'Chia seeds'],
+    [9, 'almendras', 'Almonds'],
+    [9, 'nueces', 'Walnuts'],
+    [9, 'chia', 'Chia seeds'],
   ]) {
     const food = foods[search(group, '', query)[0]]
     assert.equal(food.name, name)
     assert.ok(food.fdc)
   }
+})
+test('old drinks disappear while a locked nut portion survives the row change', () => {
+  const p = {
+    rows: [
+      { group: 9, food: { name: 'Orange juice' }, q: 200 },
+      { group: 10, food: { name: 'Walnuts' }, q: 25, lock: true },
+    ],
+  }
+  migrate(p)
+  assert.equal(p.rows.length, 10)
+  assert.equal(p.rows[9].food.name, 'Walnuts')
+  assert.equal(p.rows[9].q, 25)
+  assert.equal(p.rows[9].lock, true)
+  assert.ok(!groups.includes('Drinks'))
 })

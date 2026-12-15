@@ -18,7 +18,7 @@ export function manualRow(food) {
         : 1
   return { food, q }
 }
-export function restore(raw) {
+export function restore(raw, onMissing) {
   const saved = JSON.parse(raw)
   if (
     !saved ||
@@ -32,6 +32,7 @@ export function restore(raw) {
     plates: saved.plates.map((rows) => ({
       rows: rows.flatMap(([name, q]) => {
         const food = foods.find((f) => f.name === name)
+        if (!food) onMissing?.()
         return food && validQuantity(q) ? [{ food, q }] : []
       }),
     })),
@@ -47,7 +48,11 @@ export function calculator(root, { btn, modal, notify }) {
   let state = empty(),
     day = false
   try {
-    state = restore(sessionStorage.getItem(storageKey))
+    state = restore(sessionStorage.getItem(storageKey), () =>
+      notify(
+        'Drinks were removed from the calculator. Review the updated totals.',
+      ),
+    )
   } catch {}
   const plate = () => state.plates[state.index]
   function save() {

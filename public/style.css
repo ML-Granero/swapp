@@ -992,7 +992,7 @@ td:first-child {
     font-size: 14px;
     padding: 7px 12px;
   }
-  .picker:not(:has(.reel:nth-child(12))) #jump {
+  .picker:not(:has(.reel:nth-child(11))) #jump {
     display: none;
   }
   .columns {
