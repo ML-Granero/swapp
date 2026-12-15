@@ -56,7 +56,7 @@ for (const es of [0, 1]) {
  <div class="how"><h2>${say('How to use Swapp', 'Cómo usar Swapp')}</h2>
  <div class="paths">
  <div><h3>${tr('What could I swap in for lunch?')}</h3><p>${say('Set your targets for a meal or the day and choose ingredients. Swapp suggests portions. Select <b>Lock meal</b> to compare swaps with the original plate by protein, carbs and fat.', 'Ingresá tus objetivos por comida o por día y elegí ingredientes. Swapp te sugiere porciones. Con <b>Fijar plato</b> podés comparar reemplazos con el plato original según las proteínas, los carbohidratos y las grasas.')}</p><a href="/#planner">${tr('Meal planner')}${icon('arrow')}</a></div>
- <div><h3>${tr('What’s in the food I have on hand?')}</h3><p>${tr('Got yogurt, a banana and some granola? Enter the amounts you have to see the calories and macros. Change a portion to see how much fits your plan.')}</p><a href="/#calculator">${tr('Nutrition calculator')}${icon('arrow')}</a></div></div></div>
+ <div><h3>${tr('What’s the nutritional value of the ingredients in my fridge?')}</h3><p>${tr('Got yogurt, a banana and some granola? Enter the amounts you have to see the calories and macros. Change a portion to see how much fits your plan.')}</p><a href="/#calculator">${tr('Nutrition calculator')}${icon('arrow')}</a></div></div></div>
  <div class="guides">${guideLink(1)}${guideLink(2)}</div>`
   }
   function catalog() {

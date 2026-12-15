@@ -12,7 +12,7 @@ Use **EN / ES** to switch between English and Argentine Spanish. Search in eithe
 
 Start with your targets for one plate or up to four meals. Try salmon and potatoes in place of chicken and rice. Swapp suggests portions and shows how close you are to each target. If you already like a meal, use **Lock meal** to explore similar ingredients and compare each swap with the original.
 
-### What can I eat with what’s in my fridge?
+### What’s the nutritional value of the ingredients in my fridge?
 
 Say you have yogurt, a banana and some granola. Enter the amounts in the **Nutrition calculator** to see the calories and macros. Change the quantity of granola and watch the totals update.
 
