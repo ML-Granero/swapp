@@ -1,12 +1,8 @@
 import { foods, portion } from './foods.js'
-import { meals, total, sum, values } from './planner.js'
+import { meals, total, sum, values, formatNutrition as fmt } from './planner.js'
 import { icon } from './icons.js'
 
 const storageKey = 'swapp-calculator-1'
-const fmt = (x) =>
-  x > 0 && x < 0.005
-    ? '<0.01'
-    : x.toLocaleString('en-US', { maximumFractionDigits: 2 })
 const labels = ['Calories', 'Protein', 'Carbs', 'Fat']
 const units = ['kcal', 'g', 'g', 'g']
 const empty = () => ({ index: 1, plates: meals.map(() => ({ rows: [] })) })

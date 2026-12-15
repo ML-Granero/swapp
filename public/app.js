@@ -14,6 +14,7 @@ import {
   guidance,
   allocate,
   proteinBudget,
+  formatNutrition as fmt,
 } from './planner.js'
 import { icon } from './icons.js'
 const $ = (s) => document.querySelector(s),
@@ -25,8 +26,6 @@ const art = ['egg', 'green_salad', 'red_apple', 'fish']
 const img = (id) => `<img alt="" src="/foods/${id}.png">`
 const btn = (a, body, cls = '', title = '', extra = '') =>
   `<button type="button" data-a="${a}" class="${cls}" ${title ? `title="${title}" aria-label="${title}"` : ''} ${extra}>${body}</button>`
-const fmt = (n) =>
-  !Number.isFinite(n) ? '—' : Number(n.toFixed(1)).toLocaleString('en-US')
 const kcal = (n) => fmt(n) + ' kcal'
 const metrics = (v) =>
   v
@@ -279,9 +278,9 @@ function counters(t, g) {
         diff = v - g[i],
         met = Math.abs(diff) < 1e-7,
         over = diff > 0 && !met
-      const amount = (n) => (n > 0 && n < 0.05 ? '&lt;0.1' : fmt(n))
-      return `<div class="counter ${shade}"><div class="line"><b>${names[i]}</b><strong >${met ? 'Met' : amount(Math.abs(diff)) + ' ' + units[i] + (over ? ' over' : ' left')}</strong></div>
- <div class="meter"><i style="width:${Math.min(100, g[i] ? (100 * v) / g[i] : v ? 100 : 0)}%"></i></div><small>${fmt(v)} / ${fmt(g[i])} ${units[i]}</small></div>`
+
+      return `<div class="counter ${shade}"><div class="line"><b>${names[i]}</b><strong >${met ? 'Met' : fmt(Math.abs(diff)) + ' ' + units[i] + (over ? ' over' : ' left')}</strong></div>
+ <div class="meter"><i style="width:${Math.min(100, g[i] ? (100 * v) / g[i] : v ? 100 : 0)}%"></i></div><small>${fmt(v)} ${units[i]} actual · Target ${fmt(g[i])} ${units[i]}</small></div>`
     })
     .join('')
 }
@@ -302,7 +301,7 @@ function draw() {
   const warnings = gap
     .map((v, i) =>
       v > 1e-7
-        ? (v < 0.05 ? '&lt;0.1' : fmt(v)) +
+        ? (v < 0.005 ? '&lt;0.01' : fmt(v)) +
           ' ' +
           units[i] +
           ' ' +
@@ -330,7 +329,7 @@ function draw() {
           : active(p).length
             ? 'Select a center tile to change the portion or check how to weigh it.'
             : 'Choose a center tile or click a food to start. Only the center column counts.'
-  main.innerHTML = `<div class="line heading"><div><h1>${p.logged ? 'Review' : 'Build'} ${meals[p.id].toLowerCase()}</h1><p>${p.logged ? 'Logged' : 'Target'} · ${metrics(target)}</p></div><div class="switch mealTabs">${plates.map((m, i) => btn('meal ' + i, (m.logged ? '✓ ' : '') + meals[m.id], i === index ? 'active' : '')).join('')}</div></div>
+  main.innerHTML = `<div class="line heading"><div><h1>${p.logged ? 'Review' : 'Build'} ${meals[p.id].toLowerCase()}</h1><p>${p.logged ? 'Logged' : 'On plate'} · ${metrics(t)}</p></div><div class="switch mealTabs">${plates.map((m, i) => btn('meal ' + i, (m.logged ? '✓ ' : '') + meals[m.id], i === index ? 'active' : '')).join('')}</div></div>
  <div class="layout"><section class="picker"><div class="line"><h2>Ingredients</h2><select id="jump" aria-label="Jump to category"><option value="">Jump to…</option>${groups.map((name, g) => '<option value="' + g + '">' + name + '</option>').join('')}</select>${btn('facts', 'Nutrition by ingredient', 'outline', '', active(p).length ? '' : 'disabled')}</div>
  <div class="columns"><span>Category</span><span>On your plate</span><span>Lock</span></div>
  <div class="reels" style="--rows:${groups.length}">${p.rows.map((r, i) => reel(r, i, p)).join('')}</div>

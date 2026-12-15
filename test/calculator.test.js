@@ -27,3 +27,54 @@ test('invalid quantities are rejected', () => {
     assert.equal(validQuantity(x), false)
   assert.equal(validQuantity(0.25), true)
 })
+import { balance, formatNutrition } from '../public/planner.js'
+import { search } from '../public/foods.js'
+test('calculator totals recover chicken, cooked broccoli and rice across serving ranges', () => {
+  for (const quantities of [
+    [100, 100, 100],
+    [150, 100, 200],
+    [120, 150, 180],
+    [50, 40, 50],
+    [250, 250, 350],
+  ]) {
+    const original = ['Chicken', 'Broccoli', 'Rice'].map((name, i) => ({
+      ...item(name),
+      q: quantities[i],
+    }))
+    const goal = total({ rows: original })
+    for (const order of [
+      [0, 1, 2],
+      [2, 0, 1],
+      [1, 2, 0],
+    ]) {
+      const rows = order.map((i) => ({
+        ...original[i],
+        q: original[i].food.min,
+      }))
+      balance({ rows }, goal)
+      assert.deepEqual(
+        rows.map((r) => r.q),
+        order.map((i) => quantities[i]),
+      )
+      assert.deepEqual(
+        total({ rows }).map(formatNutrition),
+        goal.map(formatNutrition),
+      )
+    }
+  }
+})
+test('exact ingredient names precede variants, and locks remain fixed', () => {
+  assert.equal(foods[search(-1, '', 'broccoli')[0]].name, 'Broccoli')
+  const rows = ['Chicken', 'Broccoli', 'Rice'].map(item)
+  rows[0].lock = true
+  const goal = [330, 36.09, 35.35, 4.26]
+  balance({ rows }, goal)
+  assert.deepEqual(
+    rows.map((r) => r.q),
+    [100, 100, 100],
+  )
+  assert.deepEqual(
+    total({ rows }).map(formatNutrition),
+    goal.map(formatNutrition),
+  )
+})

@@ -79,13 +79,16 @@ const terms = foods.map((f) =>
 )
 export function search(group = -1, family = '', query = '') {
   const words = clean(query).split(/\s+/)
-  return foods.flatMap((f, i) =>
+  const matches = foods.flatMap((f, i) =>
     (group < 0 || group === f.group) &&
     (!family || family === f.family) &&
     words.every((w) => terms[i].includes(w))
       ? [i]
       : [],
   )
+  const exact = matches.findIndex((i) => clean(foods[i].name) === clean(query))
+  if (exact > 0) matches.unshift(...matches.splice(exact, 1))
+  return matches
 }
 export function migrate(p) {
   if (p.rows.some((r) => r.group >= 5)) return

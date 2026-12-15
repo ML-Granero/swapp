@@ -50,7 +50,68 @@ export function allocate({ plates, goal, day }) {
   })
   return targets
 }
-// Discrete coordinate search. First cover a lone food's main macro,
+// For each combination of the smaller serving ranges, the loss along
+// the final ingredient is convex (a sum of asymmetric squared errors).
+// Binary search finds its best permitted step, including either endpoint.
+function jointBalance(rows, score) {
+  const steps = (r) => Math.floor((r.food.max - r.food.min) / r.food.step)
+  const free = rows.filter((r) => !r.lock).sort((a, b) => steps(a) - steps(b))
+  if (!free.length) return true
+  const last = free.pop()
+  if (free.reduce((n, r) => n * (steps(r) + 1), 1) > 20000) return false
+  const fixed = sum(rows.filter((r) => r.lock).map((r) => values(r)))
+  const portions = (r) =>
+    Array.from({ length: steps(r) + 1 }, (_, i) =>
+      values(r, r.food.min + i * r.food.step),
+    )
+  const options = free.map(portions),
+    tail = portions(last)
+  const path = []
+  let best = Infinity,
+    solution
+  function visit(depth, base) {
+    if (depth < free.length) {
+      for (const [i, v] of options[depth].entries()) {
+        path[depth] = i
+        visit(
+          depth + 1,
+          base.map((x, k) => x + v[k]),
+        )
+        if (best === 0) return
+      }
+      return
+    }
+    const loss = (i) => score(base.map((x, k) => x + tail[i][k]))
+    let lo = 0,
+      hi = tail.length - 1
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2)
+      if (loss(mid) <= loss(mid + 1)) hi = mid
+      else lo = mid + 1
+    }
+    const cost = loss(lo)
+    if (cost < best) {
+      best = cost
+      solution = [...path, lo]
+    }
+  }
+  visit(0, fixed)
+  for (const [i, r] of [...free, last].entries())
+    r.q = r.food.min + solution[i] * r.food.step
+  return true
+}
+
+const numberFormat = new Intl.NumberFormat('en-US', {
+  maximumFractionDigits: 2,
+})
+// Remove floating point addition noise before rounding for display only.
+export function formatNutrition(n) {
+  if (!Number.isFinite(n)) return '—'
+  const value = Number(n.toPrecision(14))
+  return value > 0 && value < 0.005 ? '<0.01' : numberFormat.format(value)
+}
+
+// First cover a lone food's main macro,
 // then minimize relative gaps without erasing smaller ingredients.
 export function balance(p, target) {
   const rows = active(p)
@@ -73,6 +134,10 @@ export function balance(p, target) {
         diff * diff * (one && primary === i ? 12 : diff > 0 ? 2 : one ? 0 : 1)
       )
     }, 0)
+  if (!one && jointBalance(rows, score)) return
+  // Large searches use a deterministic starting point so viewing the same
+  // plate twice cannot keep changing the portions.
+  for (const r of rows) if (!r.lock) r.q = r.food.min
   for (let pass = 0; pass < 12; pass++) {
     let changed = false
     for (const r of rows) {
@@ -82,9 +147,7 @@ export function balance(p, target) {
       let best = Infinity,
         amount = r.q
       for (let q = min; q <= max; q += step) {
-        const loss =
-          score(values(r, q).map((x, i) => x + rest[i])) +
-          0.005 * ((q - min) / Math.max(max - min, 1)) ** 2
+        const loss = score(values(r, q).map((x, i) => x + rest[i]))
         if (loss < best - 1e-10) {
           best = loss
           amount = q
