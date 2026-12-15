@@ -156,3 +156,36 @@ test('old sessions retain fixed quantities and split the former protein group', 
     ['Chicken', 'Salmon', 'Eggs', 'Black beans'],
   )
 })
+import { proteinBudget } from '../public/planner.js'
+test('third meat cannot borrow protein from other meals, but a swap can fit', () => {
+  const s = plan()
+  s.index = 1
+  const p = s.plates[1],
+    chicken = add(p, 'Chicken', 115),
+    thigh = add(p, 'Chicken thigh')
+  const drum = foods.find((f) => f.name === 'Drumstick')
+  const b = proteinBudget(s)
+  assert.equal(b.limit, 36)
+  assert.ok(Math.abs(b.conflict(drum).required - 40.01) < 1e-6)
+  assert.equal(b.conflict(drum, thigh), null)
+  assert.equal(p.rows.length, 2)
+  assert.equal(chicken.q, 115)
+  assert.equal(b.conflict(foods.find((f) => f.name === 'Tomato')), null)
+})
+test('locks and other foods count, exact fit and recovery from excess are allowed', () => {
+  const s = plan()
+  s.day = false
+  s.index = 0
+  const p = s.plates[0],
+    chicken = add(p, 'Chicken', 100, true)
+  add(p, 'Wheat bread')
+  const fish = foods.find((f) => f.name === 'Salmon')
+  s.goal[1] = minimum(p)[1] + (fish.values[1] * fish.min) / 100
+  assert.equal(proteinBudget(s).conflict(fish), null)
+  s.goal[1] -= 1
+  assert.ok(proteinBudget(s).conflict(fish))
+  chicken.lock = false
+  assert.equal(proteinBudget(s).conflict(fish), null)
+  s.goal[1] = 5
+  assert.equal(proteinBudget(s).conflict(fish, chicken), null)
+})

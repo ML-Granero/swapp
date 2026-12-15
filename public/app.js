@@ -12,6 +12,7 @@ import {
   refresh,
   guidance,
   allocate,
+  proteinBudget,
 } from './planner.js'
 import { icon } from './icons.js'
 const $ = (s) => document.querySelector(s),
@@ -207,6 +208,40 @@ function pick(r, index) {
   const food = foods[index]
   Object.assign(r, { food, lock: false, q: food?.min || 0 })
 }
+function reject(message) {
+  const box = dialog.open ? dialog : $('.picker .bottom')
+  let alert = box.querySelector('.portion-error')
+  if (!alert) {
+    alert = document.createElement('div')
+    alert.className = 'portion-error error'
+    alert.setAttribute('role', 'alert')
+    if (dialog.open)
+      box.querySelector('#results, #nutrition, #provider').before(alert)
+    else box.querySelector('.tip').replaceWith(alert)
+  }
+  alert.textContent = message
+  alert.scrollIntoView({ block: 'nearest' })
+}
+function blocked(food, r, q = food.min) {
+  const issue = proteinBudget(session).conflict(food, r, q)
+  if (!issue) return false
+  const grams = (n) => (n > 0 && n < 0.005 ? '<0.01' : String(+n.toFixed(2)))
+  reject(
+    food.name +
+      ' (' +
+      portion(food, q) +
+      ') won’t fit. With minimum and locked portions, ' +
+      meals[current().id].toLowerCase() +
+      ' would have ' +
+      grams(issue.required) +
+      ' g protein, ' +
+      grams(issue.excess) +
+      ' g over its ' +
+      grams(issue.limit) +
+      ' g target. Swap or remove an ingredient, or unlock a portion.',
+  )
+  return true
+}
 function reel(r, i, p) {
   const options = search(r.group, r.family),
     j = options.findIndex((k) => foods[k].name === r.food?.name)
@@ -361,6 +396,7 @@ function families() {
   results()
 }
 function results() {
+  dialog.querySelector('.portion-error')?.remove()
   query = $('#query').value
   const ids = search(filter, family, query)
   $('#count').textContent = ids.length + ' results'
@@ -458,6 +494,12 @@ async function lookup(i) {
     if (!res.ok) throw Error()
     const data = await res.json()
     if (!box.isConnected || !dialog.open) return
+    if (
+      blocked({ ...r.food, values: data.values }, r, r.lock ? r.q : r.food.min)
+    ) {
+      box.textContent = 'Previous values retained.'
+      return
+    }
     r.food = {
       ...r.food,
       values: data.values,
@@ -495,6 +537,7 @@ function setQty(i, lock) {
       'Check the range and portion. Use steps of ' + portion(f, f.step) + '.'
     return false
   }
+  if (blocked(f, r, lock ? q : min)) return false
   r.food = { ...f, min, max }
   r.q = lock ? q : min
   r.lock = lock
@@ -590,6 +633,20 @@ function act(action) {
       tab = b
       break
     case 'add': {
+      if ([0, 1].includes(i)) {
+        const budget = proteinBudget(session)
+        if (!foods.some((f) => f.group === i && !budget.conflict(f))) {
+          return reject(
+            'No additional ' +
+              groups[i].toLowerCase() +
+              ' portion fits. Minimum and locked portions already use ' +
+              fmt(budget.floor) +
+              ' of ' +
+              fmt(budget.limit) +
+              ' g protein. Swap or remove an ingredient, or unlock a portion.',
+          )
+        }
+      }
       const pos = p.rows.findLastIndex((r) => r.group === i)
       if (!p.logged && p.rows.filter((r) => r.group === i).length < 6) {
         p.rows.splice(pos + 1, 0, row(i))
@@ -607,6 +664,7 @@ function act(action) {
     case 'select':
     case 'pick':
       if (p.logged || r.lock || foods[Number(c)]?.group !== r.group) return
+      if (blocked(foods[Number(c)], r)) return
       if (a === 'select') r.family = family
       pick(r, Number(c))
       break

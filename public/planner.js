@@ -113,3 +113,29 @@ export function grade(value, goal, index) {
   if (extra <= Math.max(2 * small, goal * 0.1)) return 'yellow'
   return 'orange'
 }
+
+// Check against the current budget before allocate() can raise this meal's
+// share. All ingredients contribute, including protein from bread and dairy.
+export function proteinBudget(session) {
+  const { plates, index, day, goal } = session
+  const plate = plates[index]
+  const floor = minimum(plate)[1]
+  const others = day
+    ? sum(plates.filter((p) => p !== plate).map(minimum))[1]
+    : 0
+  const limit = Math.min(
+    allocate(session)[index][1],
+    Math.max(0, goal[1] - others),
+  )
+  function conflict(food, replace = null, quantity = food.min) {
+    if (![0, 1].includes(food.group)) return null
+    const removed = replace?.food
+      ? values(replace, replace.lock ? replace.q : replace.food.min)[1]
+      : 0
+    const required = floor - removed + values({ food }, quantity)[1]
+    if (required <= limit + 1e-7 || (replace?.food && required <= floor + 1e-7))
+      return null
+    return { limit, required, excess: required - limit }
+  }
+  return { floor, limit, conflict }
+}

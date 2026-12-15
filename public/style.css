@@ -942,3 +942,7 @@ td:first-child {
     font-size: 11px;
   }
 }
+.portion-error {
+  margin: 10px 0;
+  line-height: 1.4;
+}
