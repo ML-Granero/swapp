@@ -21,7 +21,7 @@ test('Spanish covers the UI, meals, catalog and preparation notes', () => {
   ])
     assert.ok(catalog[key], key)
   for (const meal of meals) assert.ok(es[meal], meal)
-  for (const file of ['app', 'calculator', 'recipes']) {
+  for (const file of ['app', 'calculator', 'recipes', 'meal-guide']) {
     const code = readFileSync(
       new URL('../public/' + file + '.js', import.meta.url),
       'utf8',

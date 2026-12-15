@@ -13,6 +13,7 @@ const assets = {
   png: 'image/png',
   svg: 'image/svg+xml',
   txt: 'text/plain',
+  xml: 'application/xml',
 }
 export function server(client) {
   return createServer(async (req, res) => {
@@ -58,7 +59,12 @@ export function server(client) {
               error: 'No complete serving in grams. Try another result.',
             })
       }
-      const file = pathname === '/' ? '/index.html' : pathname
+      const file =
+        pathname === '/'
+          ? '/index.html'
+          : /^\/[a-z-]+$/.test(pathname)
+            ? pathname + '.html'
+            : pathname
       const type = assets[file.split('.').pop()]
       if (!type || !/^\/(foods\/)?[\w-]+\.[a-z0-9]+$/.test(file))
         return send(404, {})

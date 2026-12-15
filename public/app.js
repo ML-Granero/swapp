@@ -1,3 +1,4 @@
+import { mealGuide } from './meal-guide.js'
 import {
   tr,
   foodText,
@@ -167,37 +168,8 @@ function modal(title, body) {
     body
   if (!dialog.open) dialog.showModal()
 }
-function about() {
-  modal(
-    tr('About this app'),
-    `<div class="about">
-    <h3>${tr('Same goals. More variety.')}</h3>
-    <p>${tr('You’ve got a plan for calories, protein, carbs and fat. But chicken and rice again? Swapp helps you try new combinations without doing the portion math from scratch.')}</p>
-    <section>
-      <h4>${tr('What could I swap in for lunch?')}</h4>
-      <p>${tr('Start with your meal or daily targets. Try salmon and potatoes in place of chicken and rice. Swapp suggests portions and shows how close you are to each target. Lock what you want to keep and let the rest adjust.')}</p>
-      ${btn('openMode planner', tr('Meal planner ') + icon('arrow'), 'text')}
-    </section>
-    <section>
-      <h4>${tr('What’s in the food I have on hand?')}</h4>
-      <p>${tr('Got yogurt, a banana and some granola? Enter the amounts you have to see the calories and macros. Change a portion to see how much fits your plan.')}</p>
-      ${btn('openMode calculator', tr('Nutrition calculator ') + icon('arrow'), 'text')}
-    </section>
-    <small>${tr('For adults 18+. Nutrition values are estimates. Check packaged foods against their labels.')}</small>
-  </div>`,
-  )
-}
 function guide() {
-  modal(
-    tr('How Swapp divides a day'),
-    `<p>${tr('Starting shares for adults planning three meals and one snack. Adjust the percentages to fit your routine. These ranges are planning suggestions, not medical limits.')}</p>
- <table><thead><tr><th>${tr('Meal')}</th><th>${tr('Start')}</th><th>${tr('Flexible range')}</th><th>${tr('At 2,000 kcal')}</th></tr></thead><tbody>${meals.map((m, i) => `<tr><td>${tr(m)}</td><td>${defaults[i]}%</td><td>${bands[i].join('–')}%</td><td>${bands[i].map((x) => x * 20).join('–')}</td></tr>`).join('')}</tbody></table>
- <h3>${tr('Reading the bars')}</h3>
- <p>${tr('Each bar tracks your progress and shows whether you’re slightly, moderately or well over your target. The numbers show how many calories or grams you have left or how far over you are.')}</p>
- <p>${tr('A 500 kcal snack can fit your day. It uses 25% of a 2,000 kcal plan. To make it smaller, try 200 kcal and split the other 300 across open meals. Keep a larger snack if it suits you.')}</p>
- <p>${tr('Swapp subtracts logged meals and reserves locked portions and minimum servings. Other portions can change as you plan. Only the centered ingredients count. All four targets must match for a full match.')}</p>
- <p class="small"><a href="https://nutritionsource.hsph.harvard.edu/snacking/" target="_blank" rel="noopener">Harvard</a>${tr(' suggests 150–250 kcal per snack as a rule of thumb. ')}<a href="https://pub.norden.org/nord2023-003/meal-patterns.html" target="_blank" rel="noopener">Nordic Nutrition Recommendations</a>${tr(' found insufficient evidence for universal meal patterns. Ask a registered dietitian about your own needs.')}</p>`,
-  )
+  modal(tr('How Swapp divides a day'), mealGuide())
 }
 const row = (group) => ({ group, food: null, lock: false, q: 0 })
 function setup(edit = false) {
@@ -949,12 +921,6 @@ function act(action) {
       )
     case 'label':
       return labelDialog(b == null ? -1 : i)
-    case 'about':
-      return about()
-    case 'openMode':
-      dialog.close()
-      location.hash = b
-      return
     case 'guide':
       return guide()
     case 'close':
@@ -1225,6 +1191,7 @@ function localizeShell() {
   $('.footerLinks a[title]').title = tr(
     'Open a public GitHub issue. Sign-in required.',
   )
+  $('#about').href = isSpanish() ? '/sobre-swapp' : '/about'
   $('#changelog').href = isSpanish() ? '/changelog-es.html' : '/changelog.html'
   for (const [el, key] of labels) el.textContent = tr(key)
 }

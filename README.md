@@ -4,7 +4,7 @@
 
 You know your calorie and macro targets. But chicken and rice again? Swapp helps you vary what you eat while staying close to your goals for calories, protein, carbs and fat.
 
-[Open Swapp](https://swapp-rho.vercel.app/) · [Try the nutrition calculator](https://swapp-rho.vercel.app/#calculator) · [Changelog](CHANGELOG.md)
+[Open Swapp](https://swapp-rho.vercel.app/) · [About Swapp](https://swapp-rho.vercel.app/about) · [Sobre Swapp](https://swapp-rho.vercel.app/sobre-swapp) · [Try the nutrition calculator](https://swapp-rho.vercel.app/#calculator) · [Changelog](CHANGELOG.md)
 
 Use **EN / ES** to switch between English and Argentine Spanish. Search in either language, even while planning a meal.
 

@@ -4,6 +4,7 @@
 
 ### Funciones
 
+- **Guías públicas** — Sumamos una guía de alimentos con buscador y una guía de distribución de comidas. Podés abrirlas y compartirlas desde Sobre Swapp.
 - **Español argentino** — Tradujimos Swapp al español argentino. Podés cambiar de idioma sin perder tu plato y buscar ingredientes en español o inglés.
 - **Reemplazos por afinidad** — Cuando fijás un plato, ordenamos los reemplazos según cuánto se acercan a las proteínas, los carbohidratos y las grasas de la porción original, en ese orden. Podés comparar ambos platos antes de elegir.
 - **Calculadora nutricional** — Ingresás los ingredientes y las cantidades y calculamos las calorías y los macros por ingrediente, comida y día.

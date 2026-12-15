@@ -4,6 +4,7 @@
 
 ### Features
 
+- **Public guides** — We added a searchable food guide and a meal distribution guide. You can open and share both from About Swapp.
 - **Argentine Spanish** — We added Spanish across Swapp. You can switch languages without losing your plate and search for ingredients in English or Spanish.
 - **Ranked swaps** — When you lock a meal, we rank alternatives by how closely they match the original portion’s protein, carbs and fat, in that order. You can compare the new plate with the original before deciding which to keep.
 - **Nutrition calculator** — You enter ingredients and quantities, and we calculate calories and macros for each ingredient, meal and day.

@@ -16,9 +16,7 @@ export default {
   'Tab storage unavailable. Changes may be lost on reload.':
     'No se pudo guardar en esta pestaña. Podés perder los cambios al recargar.',
   Close: 'Cerrar',
-  'About this app': 'Sobre Swapp',
-  'Meal planner ': 'Planificador ',
-  'Nutrition calculator ': 'Calculadora nutricional ',
+  'About Swapp': 'Sobre Swapp',
   'Same goals. More variety.': 'Mismos objetivos. Más variedad.',
   'You’ve got a plan for calories, protein, carbs and fat. But chicken and rice again? Swapp helps you try new combinations without doing the portion math from scratch.':
     'Ya sabés cuántas calorías, proteínas, carbohidratos y grasas querés consumir. Pero ¿otra vez pollo con arroz? Con Swapp podés variar tus comidas sin volver a calcular cada porción.',

@@ -39,3 +39,7 @@ Run `node scripts/changelog.js` to refresh the public page and commit both files
 ### Languages
 
 English UI strings are keys in `public/es-AR.js`. Use `tr()` for interface copy and `foodText()` for catalog labels in `public/foods-es.js`. Keep stored food identifiers, provider queries and numeric calculations independent of language. Update both changelog sources with matching date headings and regenerate the pages with `node scripts/changelog.js`.
+
+### Public pages
+
+Run `node scripts/pages.js` after updating the public copy, catalog or meal guide. Commit the generated HTML and sitemap. The public pages use the same portion data and meal distribution guidance as the planner. For a separate deployment, change the site origin in the generator and `public/robots.txt`. Serve the clean paths in `vercel.json` from the corresponding HTML files.
