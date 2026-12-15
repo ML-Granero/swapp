@@ -68,9 +68,13 @@ Swapp is an adult planning tool. Example targets and ingredient estimates cannot
 
 ## Privacy
 
-Swapp keeps your plan and calculator entries in the current browser tab. You don’t need an account, and Swapp keeps no meal history on a server.
+By default, Swapp keeps your plan and calculator entries in the current tab only. There’s no account or meal history.
 
-If you choose **Check FatSecret** where available, Swapp sends the ingredient name to the server, which queries FatSecret for that food. Your goals and portion sizes stay in your browser. Plans containing live lookup results clear when you reload.
+**Remember my plans on this device** is off by default. Turn it on during setup or under **Edit targets** and save. Swapp keeps one copy of your latest goals, meal split, ingredients, portions and serving limits in this browser’s local storage. Each update replaces that copy. A fresh visit restores the plan without marking meals as eaten. Outside foods, calculator entries and earlier versions stay out of the saved copy.
+
+Swapp doesn’t upload this copy or sync it across devices. Anyone using the same browser profile can access it, so leave this off on shared profiles. Uncheck it under **Edit targets** to erase the saved copy immediately, or use **Start over** in the planner. Clearing site data also removes it.
+
+If you choose **Check FatSecret** where available, Swapp sends the ingredient name to the server, which queries FatSecret for that food. Your goals and portion sizes stay in your browser. Applying live values removes the remembered copy and turns off saving for that plan. Plans containing live lookup results clear when you reload.
 
 ## Ingredient library
 

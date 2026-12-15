@@ -1,3 +1,4 @@
+import { memoryKey, snapshot, restorePlan } from './memory.js'
 import {
   recipeButton,
   recipeReady,
@@ -52,6 +53,9 @@ let session = null,
   tab = 'meal',
   libRow,
   toastTimer
+let remembered = false,
+  savedPlan = null
+const today = () => new Date().toDateString()
 try {
   session = JSON.parse(sessionStorage.getItem(key))
   session?.plates.forEach((plate) => {
@@ -63,18 +67,78 @@ try {
       )
   })
 } catch {}
-function save() {
+try {
+  const raw = localStorage.getItem(memoryKey)
+  const previous = raw && restorePlan(raw)
+  if (previous && (!session || session.remembered)) {
+    remembered = true
+    savedPlan = raw
+    if (!session || session.savedDay !== today() || snapshot(session) !== raw)
+      session = previous
+  }
+} catch {}
+
+function storageNote() {
+  $('#storageNote').textContent =
+    remembered && !calculating()
+      ? 'Last plan saved in this browser'
+      : 'This tab only'
+}
+function forget() {
   try {
-    if (
-      session &&
-      !session.plates.some((p) =>
-        [...p.rows, ...(p.original || [])].some((r) => r.food?.source),
-      )
+    localStorage.removeItem(memoryKey)
+  } catch {
+    notify(
+      'Browser storage is blocked. Clear site data in your browser to erase the saved plan.',
     )
-      sessionStorage.setItem(key, JSON.stringify(session))
+    return false
+  }
+  stopRemembering()
+  return true
+}
+function stopRemembering() {
+  remembered = false
+  savedPlan = null
+  if (draft) draft.remember = false
+  if ($('#remember')) $('#remember').checked = false
+  storageNote()
+}
+window.addEventListener('storage', (e) => {
+  if (e.key === null || (e.key === memoryKey && !e.newValue)) stopRemembering()
+  else if (e.key === memoryKey && remembered) savedPlan = e.newValue
+})
+function save() {
+  const live = session?.plates.some((p) =>
+    [...p.rows, ...(p.original || [])].some((r) => r.food?.source),
+  )
+  if (remembered) {
+    if (!session || live) forget()
+    else
+      try {
+        const next = snapshot(session)
+        if (savedPlan !== null && savedPlan !== localStorage.getItem(memoryKey))
+          stopRemembering()
+        else if (next !== savedPlan) {
+          localStorage.setItem(memoryKey, next)
+          savedPlan = next
+        }
+      } catch {
+        stopRemembering()
+        notify(
+          'Unable to remember this plan. Check your browser storage settings.',
+        )
+      }
+  }
+  storageNote()
+  try {
+    if (session && !live)
+      sessionStorage.setItem(
+        key,
+        JSON.stringify({ ...session, remembered, savedDay: today() }),
+      )
     else sessionStorage.removeItem(key)
   } catch {
-    notify('Tab storage unavailable. Changes will last until reload.')
+    notify('Tab storage unavailable. Changes may be lost on reload.')
   }
 }
 const current = () => session.plates[session.index]
@@ -125,6 +189,7 @@ const row = (group) => ({ group, food: null, lock: false, q: 0 })
 function setup(edit = false) {
   draft = {
     editing: edit,
+    remember: remembered,
     extras: structuredClone(session?.extras ?? []),
     day: session?.day ?? true,
     goal: session?.goal.slice() ?? start.slice(),
@@ -141,11 +206,20 @@ function drawSetup() {
  <div class="choices">${meals.map((m, i) => btn('choose ' + i, `${img(art[i])}<b>${m}</b><span>${selected.includes(i) ? '✓' : ''}</span>`, 'choice c' + i + (selected.includes(i) ? ' checked' : ''), '', `aria-pressed="${selected.includes(i)}" ${editing ? 'disabled' : ''}`)).join('')}</div>
  <div class="line targets"><h2>Nutrition targets</h2><div class="switch">${['Whole day', 'Per meal'].map((x, i) => btn('scope ' + i, x, day === !i ? 'on' : '', '', editing ? 'disabled' : '')).join('')}</div></div>
  <div class="fields">${names.map((x, i) => `<label>${x}<span><input id="n${i}" type="number" min="0" step="any" value="${goal[i]}" aria-label="${x}">${units[i]}</span></label>`).join('')}</div>
- <div id="notice"></div><div class="line bottom"><p class="small">${editing ? 'Start over to change meal selection.' : 'Example values. Enter your own goals.'}</p>${btn('begin', (editing ? 'Save changes' : 'Save and plan') + icon('arrow'), 'primary')}</div></section>
+ <div id="notice"></div>
+ <div class="rememberPlan"><label><input id="remember" type="checkbox" autocomplete="off" ${draft.remember ? 'checked' : ''}> Remember my plans on this device</label>
+ <small>Save only the latest goals, meal split, ingredients and portions in this browser. Anyone using this profile can see them. Uncheck to erase the saved copy.</small></div><div class="line bottom"><p class="small">${editing ? 'Start over to change meal selection.' : 'Example values. Enter your own goals.'}</p>${btn('begin', (editing ? 'Save changes' : 'Save and plan') + icon('arrow'), 'primary')}</div></section>
  <section class="summary"><div class="line"><h2>${day ? 'Starting split' : 'Meal target'}</h2>${btn('guide', icon('help'), 'square', 'How meal targets work')}</div>
  <p>${day ? 'Adjust each share of your daily calories.' : 'These goals apply to one plate.'}</p>
  <div id="split"></div>
  <div class="tip bottom"><b>${day ? 'How the split works' : 'Planning one meal'}</b><p>${day ? 'Logging a meal updates the remaining targets. Locked quantities and minimum portions stay in place.' : 'You can swap ingredients and lock portions without setting a full day’s goals.'}</p></div></section></div>`
+  $('#remember').onchange = (e) => {
+    if (!e.target.checked && remembered && !forget()) {
+      e.target.checked = true
+      return
+    }
+    draft.remember = e.target.checked
+  }
   drawSplit()
 }
 function outsideButton(plan) {
@@ -232,9 +306,9 @@ function normalize() {
 }
 function begin(example = false) {
   if (example) {
-    const extras = draft.extras
+    const { extras, remember } = draft
     setup()
-    draft.extras = extras
+    Object.assign(draft, { extras, remember })
   }
   const { day, goal, selected, weights, editing } = draft
   const plates = selected.map((id, i) => ({
@@ -248,6 +322,7 @@ function begin(example = false) {
         }),
     weight: weights[id],
   }))
+  remembered = draft.remember
   session = {
     day,
     goal,
@@ -873,7 +948,7 @@ function act(action) {
     case 'reset':
       return modal(
         'Start over?',
-        `<p>This clears your goals, ingredients, outside foods and logged meals from this tab.</p><div class="line">${btn('close', 'Cancel', 'outline')}${btn('confirm', 'Clear session', 'primary')}</div>`,
+        `<p>This clears your goals, ingredients, outside foods and logged meals from this tab.${remembered ? ' It also deletes the last plan saved in this browser.' : ''}</p><div class="line">${btn('close', 'Cancel', 'outline')}${btn('confirm', 'Clear session', 'primary')}</div>`,
       )
     case 'confirm':
       session = null
@@ -1058,6 +1133,7 @@ const calc = calculator($('#calculator'), { btn, modal, notify })
 function route() {
   dialog.close()
   const manual = calculating()
+  storageNote()
   main.hidden = manual
   $('#calculator').hidden = !manual
   $('.mode').textContent = manual ? 'Meal planner' : 'Nutrition calculator'
