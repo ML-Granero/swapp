@@ -1380,3 +1380,81 @@ td:first-child {
     padding: 6px 10px;
   }
 }
+.outsideActions,
+.outsideRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.outsideActions .text {
+  margin: 0;
+  padding: 4px 0;
+  font-size: 14px;
+}
+.outsideRow {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+.outsideRow div {
+  flex: 1;
+  min-width: 130px;
+  overflow-wrap: anywhere;
+}
+.outsideRow small {
+  display: block;
+}
+#labelForm h3 {
+  margin: 12px 0;
+}
+#labelForm label {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+}
+#labelForm input,
+#labelForm select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 4px 0 0;
+  padding: 9px 10px;
+  border: 1px solid #bdd2c1;
+  border-radius: 9px;
+  font: inherit;
+  color: var(--ink);
+  background: #f6f9f4;
+}
+.labelGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+#outsideList {
+  max-height: 160px;
+  overflow-y: auto;
+}
+@media (min-width: 680px) and (max-height: 840px) {
+  dialog:has(#labelForm) {
+    padding: 20px;
+    max-height: 94vh;
+  }
+  dialog:has(#labelForm) :is(h2, p) {
+    margin-bottom: 10px;
+  }
+  #labelForm h3 {
+    margin: 6px 0;
+  }
+  #labelForm input,
+  #labelForm select {
+    padding: 6px 9px;
+  }
+  .labelGrid {
+    gap: 6px;
+  }
+  #outsideList {
+    max-height: 108px;
+  }
+}

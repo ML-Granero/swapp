@@ -9,6 +9,27 @@ export const bands = [
 export const zero = () => [0, 0, 0, 0]
 export const sum = (arrays) =>
   arrays.reduce((a, b) => a.map((v, i) => v + b[i]), zero())
+export function labelValues(entry) {
+  const { name, values, quantity, basis } = entry
+  if (
+    typeof name !== 'string' ||
+    !name.trim() ||
+    !['serving', '100g'].includes(basis) ||
+    !Number.isFinite(quantity) ||
+    quantity <= 0 ||
+    !Array.isArray(values) ||
+    values.length !== 4 ||
+    !values.every((v) => Number.isFinite(v) && v >= 0)
+  )
+    return null
+  const factor = quantity / (basis === '100g' ? 100 : 1)
+  const result = values.map((v) => v * factor)
+  return result.every(Number.isFinite) ? result : null
+}
+export const outsideTotal = (extras = []) =>
+  sum(extras.map(labelValues).filter(Boolean))
+export const dayTotal = ({ plates, extras }, measure = total) =>
+  sum([...plates.map(measure), outsideTotal(extras)])
 export const active = (p) => p.rows.filter((r) => r.food)
 export const values = (r, q = r.q) =>
   r.food.values.map((x) => (x * q) / r.food.basis)
@@ -25,12 +46,13 @@ export function guidance(meal, kcal, daily) {
 }
 // Reserve fixed portions. Give the rest to open plates by their original
 // weights, redistributing when a minimum exceeds the provisional target.
-export function allocate({ plates, goal, day }) {
+export function allocate({ plates, goal, day, extras }) {
   if (!day) return plates.map(() => goal.slice())
   const floor = plates.map(minimum)
   const targets = plates.map((p) => (p.logged ? total(p) : zero()))
+  const eaten = outsideTotal(extras)
   goal.forEach((g, n) => {
-    let left = g - sum(targets)[n]
+    let left = g - eaten[n] - sum(targets)[n]
     let open = plates.map((p, i) => i).filter((i) => !plates[i].logged)
     while (open.length) {
       const w = open.reduce((s, i) => s + plates[i].weight, 0)
@@ -184,7 +206,10 @@ export function proteinBudget(session) {
   const plate = plates[index]
   const floor = minimum(plate)[1]
   const others = day
-    ? sum(plates.filter((p) => p !== plate).map(minimum))[1]
+    ? dayTotal(
+        { ...session, plates: plates.filter((p) => p !== plate) },
+        minimum,
+      )[1]
     : 0
   const limit = Math.min(
     mealTarget(session, index)[1],

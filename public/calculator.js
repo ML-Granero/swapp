@@ -1,11 +1,22 @@
 import { foods, portion } from './foods.js'
-import { meals, total, sum, values, formatNutrition as fmt } from './planner.js'
+import {
+  meals,
+  total,
+  dayTotal,
+  labelValues,
+  values,
+  formatNutrition as fmt,
+} from './planner.js'
 import { icon } from './icons.js'
 
 const storageKey = 'swapp-calculator-1'
 const labels = ['Calories', 'Protein', 'Carbs', 'Fat']
 const units = ['kcal', 'g', 'g', 'g']
-const empty = () => ({ index: 1, plates: meals.map(() => ({ rows: [] })) })
+const empty = () => ({
+  index: 1,
+  extras: [],
+  plates: meals.map(() => ({ rows: [] })),
+})
 export const validQuantity = (x) => Number.isFinite(x) && x > 0 && x <= 100000
 export function manualRow(food) {
   const q =
@@ -29,6 +40,7 @@ export function restore(raw, onMissing) {
     return empty()
   return {
     index: saved.index,
+    extras: (saved.extras ?? []).filter(labelValues),
     plates: saved.plates.map((rows) => ({
       rows: rows.flatMap(([name, q]) => {
         const food = foods.find((f) => f.name === name)
@@ -41,6 +53,7 @@ export function restore(raw, onMissing) {
 export function serialize(state) {
   return JSON.stringify({
     index: state.index,
+    extras: state.extras,
     plates: state.plates.map((p) => p.rows.map((r) => [r.food.name, r.q])),
   })
 }
@@ -68,7 +81,7 @@ export function calculator(root, { btn, modal, notify }) {
       : portion(food, q).split(' ').slice(1).join(' ')
   function update() {
     const invalid = plate().rows.some((r) => !validQuantity(r.q))
-    const v = day ? sum(state.plates.map(total)) : total(plate())
+    const v = day ? dayTotal(state) : total(plate())
     root.querySelector('#numbers').innerHTML = invalid
       ? '<p class="error">Enter a positive quantity up to 100,000 for each ingredient to see totals.</p>'
       : v
@@ -97,6 +110,7 @@ export function calculator(root, { btn, modal, notify }) {
       : plate().rows.length +
         ' ingredient' +
         (plate().rows.length === 1 ? '' : 's')
+    root.querySelector('#calcOutside').disabled = invalid
     if (!invalid) save()
   }
   function draw() {
@@ -131,7 +145,7 @@ export function calculator(root, { btn, modal, notify }) {
  }
  <div class="line bottom"><small>Use the weight and preparation shown for each ingredient.</small>${rows.length ? btn('calcClear', 'Clear meal', 'outline') : ''}</div></section>
  <section class="summary"><div class="line"><h2>${day ? 'Day totals' : meals[state.index] + ' totals'}</h2><div class="switch">${btn('calcView meal', 'Meal', day ? '' : 'on')}${btn('calcView day', 'Day', day ? 'on' : '')}</div></div>
- <p id="countCalc"></p><div id="numbers" aria-live="polite"></div><div class="tip bottom"><b>About these estimates</b><p>Totals use the quantities you enter, including fractions. The day includes all four calculator tabs. Your goal plan stays separate.</p></div></section></div>`
+ <p id="countCalc"></p><div id="numbers" aria-live="polite"></div><div class="tip bottom"><b>About these estimates</b><p>Totals use the quantities you enter, including fractions. Day totals include all four tabs and outside foods. Your goal plan stays separate.</p>${btn('label', icon('plus') + ' Outside meals' + (state.extras.length ? ' (' + state.extras.length + ')' : ''), 'text', '', 'id="calcOutside"')}</div></section></div>`
     update()
   }
   root.oninput = (e) => {
@@ -163,7 +177,7 @@ export function calculator(root, { btn, modal, notify }) {
           all
             ? 'Clear calculator?'
             : 'Clear ' + meals[state.index].toLowerCase() + '?',
-          `<p>This removes ${all ? 'all calculator meals' : 'this meal’s ingredients'}. Your goal plan stays saved.</p><div class="line">${btn('close', 'Cancel', 'outline')}${btn(all ? 'calcEmpty' : 'calcEmptyMeal', 'Clear', 'primary')}</div>`,
+          `<p>This removes ${all ? 'all calculator meals and outside foods' : 'this meal’s ingredients'}. Your goal plan stays saved.</p><div class="line">${btn('close', 'Cancel', 'outline')}${btn(all ? 'calcEmpty' : 'calcEmptyMeal', 'Clear', 'primary')}</div>`,
         )
       }
       case 'calcEmpty':
@@ -181,5 +195,5 @@ export function calculator(root, { btn, modal, notify }) {
       el.select()
     }
   }
-  return { draw, action }
+  return { draw, action, entries: () => state.extras }
 }

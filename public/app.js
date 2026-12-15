@@ -2,12 +2,14 @@ import { calculator } from './calculator.js'
 import { foods, groups, portion, search, migrate } from './foods.js'
 import {
   meals,
+  labelValues,
+  dayTotal,
+  outsideTotal,
   defaults,
   bands,
   grade,
   active,
   total,
-  sum,
   minimum,
   values,
   refresh,
@@ -223,6 +225,7 @@ function begin(example = false) {
     day,
     goal,
     plates,
+    extras: editing ? (session.extras ?? []) : [],
     index: editing ? session.index : example ? 1 : 0,
   }
   if (example)
@@ -374,12 +377,12 @@ function draw() {
     target = mealTarget(session)
   refresh(session)
   const t = total(p),
-    all = sum(plates.map(total)),
+    all = dayTotal(session),
     daily = day && tab === 'day'
   const preview = daily ? all : t,
     limit = daily ? goal : target
   const matched = preview.every((v, i) => Math.abs(v - limit[i]) < 1e-7)
-  const gap = sum(plates.map(minimum)).map((v, i) => v - goal[i])
+  const gap = dayTotal(session, minimum).map((v, i) => v - goal[i])
   const size = plates.length === 4 && guidance(p.id, t[0], goal[0])
   const warnings = gap
     .map((v, i) =>
@@ -398,7 +401,7 @@ function draw() {
       gap.some((v, i) => grade(v + goal[i], goal[i], i) === shade),
     )
   const msg = warnings.length
-    ? 'Minimums and fixed portions exceed your ' +
+    ? 'Fixed amounts and minimums exceed your ' +
       (day ? 'day' : 'meal') +
       ' by ' +
       warnings.join(', ') +
@@ -432,9 +435,9 @@ function draw() {
  <div class="bottom"><p class="tip ${warnings.length ? gradeForGap : !swapping && size === 'larger' ? 'warn' : ''}" role="status">${swapping && !warnings.length ? 'Choose “Keep swaps” to save these portions or log the plate now.' : msg}</p>
  <div class="line">${swapping ? btn('keepMeal', 'Keep swaps', 'primary') : btn('edit', icon('sliders') + ' Edit targets', 'outline')}${btn('log', (p.logged ? 'Edit' : 'Log') + ' ' + meals[p.id].toLowerCase() + (p.logged ? '' : icon('arrow')), 'primary', '', active(p).length ? '' : 'disabled')}</div></div></section>
  <section class="summary"><div class="line"><h2>${daily ? 'Day forecast' : p.logged ? 'Logged plate' : 'Plate totals'}</h2>${day ? `<div class="switch">${btn('view meal', 'Meal', !daily ? 'on' : '')}${btn('view day', 'Day', daily ? 'on' : '')}</div>` : ''}</div>
- <p>${daily ? 'All planned and logged ingredients' : p.logged ? 'Amounts saved for this meal' : 'Compared with your ' + meals[p.id].toLowerCase() + ' targets'}</p>
+ <p>${daily ? 'Planned meals, logged meals and outside foods' : p.logged ? 'Amounts saved for this meal' : 'Compared with your ' + meals[p.id].toLowerCase() + ' targets'}</p>
  <div aria-live="polite">${counters(preview, limit)}</div>
- <div class="tip bottom"><b>${day ? 'Day total · ' + kcal(all[0]) : 'Plate total · ' + kcal(t[0])}</b><p>${day ? plates.filter((x) => x.logged).length + ' of ' + plates.length + ' meals logged · ' + (all[0] > goal[0] ? kcal(all[0] - goal[0]) + ' over' : kcal(goal[0] - all[0]) + ' left') : 'Portions adjust as you swap.'}</p>${day ? btn('overview', 'Review day ' + icon('arrow'), 'text') : ''}</div></section></div>
+ <div class="tip bottom"><b>${day ? 'Day total · ' + kcal(all[0]) : 'Plate total · ' + kcal(t[0])}</b><p>${day ? plates.filter((x) => x.logged).length + ' of ' + plates.length + ' meals logged · ' + (all[0] > goal[0] ? kcal(all[0] - goal[0]) + ' over' : kcal(goal[0] - all[0]) + ' left') : 'Portions adjust as you swap.'}</p>${day ? '<div class="outsideActions">' + btn('label', icon('plus') + ' Outside meals' + (session.extras?.length ? ' (' + session.extras.length + ')' : ''), 'text') + btn('overview', 'Review day ' + icon('arrow'), 'text') + '</div>' : ''}</div></section></div>
  <p class="hint">Click a category to filter, use the arrows to swap, or select + to add another row.</p>`
   $('.reels').scrollTop = scroll
   if (
@@ -677,13 +680,104 @@ function setQty(i, lock) {
 function table(items) {
   return `<table><thead><tr><th>Item</th>${names.map((n) => '<th>' + n + '</th>').join('')}</tr></thead><tbody>${items.map(([name, v]) => `<tr><td>${name}</td>${v.map((x, i) => '<td>' + fmt(x) + ' ' + units[i] + '</td>').join('')}</tr>`).join('')}</tbody></table>`
 }
+function labelDialog(index = -1) {
+  const manual = calculating()
+  const entries = manual ? calc.entries() : (session.extras ??= [])
+  const item = entries[index]
+  modal(
+    'Outside meals',
+    `
+ <p>${manual ? 'These foods count toward your calculator day only.' : 'Swapp adjusts open meals. Logged meals and locked portions stay fixed.'}</p>
+ <div id="outsideList"></div>
+ <form id="labelForm">
+ <h3>${item ? 'Edit food' : 'Add food from a label'}</h3>
+ <label>Food name<input id="foodName" required maxlength="100" placeholder="Protein bar, alfajor, potato chips…"></label>
+ <div class="labelGrid">
+ <label>Label values<select id="basis"><option value="serving">Per serving</option><option value="100g">Per 100 g</option></select></label>
+ <label><span id="amountLabel">Servings eaten</span><input id="quantity" type="number" required min="0" step="any" inputmode="decimal"></label>
+ ${names.map((name, i) => `<label>${name} (${units[i]})<input id="macro${i}" type="number" required min="0" step="any" inputmode="decimal" placeholder="0"></label>`).join('')}
+ </div>
+ <p class="tip" id="labelTotal" aria-live="polite"></p>
+ <div class="line">${btn('close', 'Cancel', 'outline')}<button type="submit" class="primary">${item ? 'Save changes' : 'Add to day'}</button></div>
+ </form>`,
+  )
+  const list = $('#outsideList')
+  function commit() {
+    dialog.close()
+    if (manual) calc.action('calcView', 'day')
+    else {
+      tab = 'day'
+      draw()
+    }
+  }
+  if (!item)
+    entries.forEach((entry, i) => {
+      const row = document.createElement('div')
+      row.className = 'outsideRow'
+      row.innerHTML =
+        '<div><b></b><small></small></div>' +
+        btn('label ' + i, 'Edit', 'text') +
+        btn('removeLabel ' + i, icon('trash'), 'square', 'Remove food')
+      row.querySelector('b').textContent = entry.name
+      row.querySelector('small').textContent = metrics(labelValues(entry))
+      row.lastElementChild.onclick = (event) => {
+        event.stopPropagation()
+        entries.splice(i, 1)
+        commit()
+      }
+      list.append(row)
+    })
+  const form = $('#labelForm'),
+    name = $('#foodName'),
+    basis = $('#basis'),
+    quantity = $('#quantity')
+  const inputs = names.map((_, i) => $('#macro' + i))
+  name.value = item?.name ?? ''
+  basis.value = item?.basis ?? 'serving'
+  quantity.value = item?.quantity ?? 1
+  inputs.forEach((input, i) => (input.value = item?.values[i] ?? ''))
+  function read() {
+    const entry = {
+      name: name.value.trim(),
+      basis: basis.value,
+      quantity: quantity.valueAsNumber,
+      values: inputs.map((input) => input.valueAsNumber),
+    }
+    name.setCustomValidity(entry.name ? '' : 'Enter a food name.')
+    quantity.setCustomValidity(
+      entry.quantity > 0 ? '' : 'Enter an amount greater than zero.',
+    )
+    $('#amountLabel').textContent =
+      basis.value === 'serving' ? 'Servings eaten' : 'Grams eaten'
+    const v = labelValues(entry)
+    $('#labelTotal').textContent = v
+      ? 'Amount eaten · ' + metrics(v)
+      : 'Enter all four label values, including zeros.'
+    return v ? entry : null
+  }
+  basis.onchange = () => {
+    quantity.value = basis.value === 'serving' ? 1 : 100
+    read()
+  }
+  form.oninput = read
+  form.onsubmit = (e) => {
+    e.preventDefault()
+    const entry = read()
+    if (!entry || !form.reportValidity()) return
+    if (item) entries[index] = entry
+    else entries.push(entry)
+    commit()
+  }
+  read()
+  name.focus()
+}
 function overview() {
   const { plates, goal } = session,
     targets = plates.map((_, i) => mealTarget(session, i))
   modal(
     'Review day',
-    `<p>Logged meals and current selections</p>${table([...plates.map((p) => [meals[p.id] + (p.logged ? ' ✓' : ''), total(p)]), ['Total', sum(plates.map(total))], ['Goal', goal]])}
- <h3>Remaining meal targets</h3>${plates.map((p, i) => (p.logged ? '' : `<p><b>${meals[p.id]}</b> · ${metrics(targets[i])}</p>`)).join('') || '<p>All meals logged. Select a meal tab to edit it.</p>'}${counters(sum(plates.map(total)), goal)}`,
+    `<p>Logged meals and current selections</p>${table([...plates.map((p) => [meals[p.id] + (p.logged ? ' ✓' : ''), total(p)]), ...(session.extras?.length ? [['Outside meals', outsideTotal(session.extras)]] : []), ['Total', dayTotal(session)], ['Goal', goal]])}
+ <h3>Remaining meal targets</h3>${plates.map((p, i) => (p.logged ? '' : `<p><b>${meals[p.id]}</b> · ${metrics(targets[i])}</p>`)).join('') || '<p>All meals logged. Select a meal tab to edit it.</p>'}${counters(dayTotal(session), goal)}`,
   )
 }
 function act(action) {
@@ -697,6 +791,8 @@ function act(action) {
     return calc.action(a === 'reset' ? 'calcReset' : a, b)
   }
   switch (a) {
+    case 'label':
+      return labelDialog(b == null ? -1 : i)
     case 'about':
       return about()
     case 'openMode':
@@ -740,7 +836,7 @@ function act(action) {
     case 'reset':
       return modal(
         'Start over?',
-        `<p>This clears your goals, ingredients and logged meals from this tab.</p><div class="line">${btn('close', 'Cancel', 'outline')}${btn('confirm', 'Clear session', 'primary')}</div>`,
+        `<p>This clears your goals, ingredients, outside foods and logged meals from this tab.</p><div class="line">${btn('close', 'Cancel', 'outline')}${btn('confirm', 'Clear session', 'primary')}</div>`,
       )
     case 'confirm':
       session = null

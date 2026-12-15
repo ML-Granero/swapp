@@ -67,3 +67,9 @@ Before accepting meat or seafood, Swapp checks the current meal's protein target
 Open [Nutrition calculator](https://swapp-rho.vercel.app/#calculator) to enter ingredients and amounts without targets. Choose a meal, select **Add ingredient** and edit quantities directly in the table. Enter amounts in the indicated units, including fractional servings. Each line and the meal totals update as you type. **Day** combines the four calculator tabs. Totals use unrounded nutrient values and may differ slightly from the sum of displayed rows.
 
 Calculator entries are stored separately in the current tab. Changing calculator amounts never rebalances a planned meal. **Clear meal** removes the current calculator meal and **Start over** clears only the active mode.
+
+## Outside meals
+
+In a daily plan or the nutrition calculator, choose **+ Outside meals** to enter a name and the calories, protein, carbs and fat printed on a package. Enter servings eaten (including fractions) for a per-serving label or grams eaten for a per-100-g label. If the numbers cover exactly what you ate, use one serving. Reopen the list to edit or remove entries.
+
+Outside foods count once toward the day and take no meal slots. The planner adjusts open meals while preserving logged meals and locked quantities. Single-meal plans have no daily budget. The calculator has its own list and includes it in Day totals only. Entries stay in the current browser tab with their respective plans.

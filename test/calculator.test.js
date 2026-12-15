@@ -78,3 +78,14 @@ test('exact ingredient names precede variants, and locks remain fixed', () => {
     goal.map(formatNutrition),
   )
 })
+test('calculator keeps outside foods across reloads separately from meal rows', () => {
+  const state = restore(null)
+  state.extras.push({
+    name: 'Protein bar',
+    basis: 'serving',
+    quantity: 1,
+    values: [200, 20, 15, 5],
+  })
+  assert.deepEqual(restore(serialize(state)), state)
+  assert.ok(state.plates.every((p) => p.rows.length === 0))
+})

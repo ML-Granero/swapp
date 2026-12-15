@@ -321,3 +321,58 @@ test('compatible swaps use feasible amounts and protein, carbohydrate, fat, calo
   assert.equal(choices[5].q, 75)
   assert.equal(original.q, 100)
 })
+
+import { labelValues, dayTotal, outsideTotal } from '../public/planner.js'
+test('outside foods scale by label servings or grams, never by meal count', () => {
+  const half = {
+    name: 'Alfajor',
+    basis: 'serving',
+    quantity: 0.5,
+    values: [200, 4, 30, 8],
+  }
+  const chips = {
+    name: 'Chips',
+    basis: '100g',
+    quantity: 40,
+    values: [500, 5, 60, 30],
+  }
+  assert.deepEqual(outsideTotal([half, chips]), [300, 4, 39, 16])
+  for (const patch of [
+    { name: ' ' },
+    { basis: 'g' },
+    { quantity: 0 },
+    { quantity: Infinity },
+    { values: [1, 2, 3] },
+    { values: [200, -1, 20, 5] },
+    { values: [200, NaN, 20, 5] },
+  ])
+    assert.equal(labelValues({ ...half, ...patch }), null)
+  const s = plan()
+  s.index = 1
+  s.extras = [half, chips]
+  assert.deepEqual(dayTotal(s), [300, 4, 39, 16])
+  assert.equal(mealTarget(s)[0], 510)
+  assert.equal(proteinBudget(s).limit, 34.8)
+  const breakfast = s.plates[0]
+  add(breakfast, 'Eggs', 2)
+  breakfast.logged = true
+  const chicken = add(s.plates[1], 'Chicken', 120, true)
+  const dinner = add(s.plates[3], 'Chicken')
+  refresh(s)
+  const before = dinner.q
+  s.extras.push({
+    name: 'Bar',
+    basis: 'serving',
+    quantity: 1,
+    values: [220, 25, 20, 5],
+  })
+  refresh(s)
+  assert.ok(dinner.q < before)
+  assert.equal(chicken.q, 120)
+  assert.equal(breakfast.rows[0].q, 2)
+  assert.deepEqual(total(s.plates[2]), zero())
+  s.extras = [{ ...half, quantity: 20 }]
+  assert.equal(mealTarget(s)[0], 0)
+  assert.ok(mealTarget(s)[1] > 0) // Protein remains even after calories run out.
+  assert.ok(dayTotal(s)[0] > s.goal[0])
+})
