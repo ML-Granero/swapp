@@ -1,5 +1,11 @@
 # Swapp changelog
 
+## December 16, 2026
+
+### Major bug fixes
+
+- **Meal targets** — The planner could assign a full day’s calories and macros to one plate. Whole-day plans now require at least two meals. Switching to Per meal keeps the selected meal and uses separate targets.
+
 ## December 15, 2026
 
 ### Features

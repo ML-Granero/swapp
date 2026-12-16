@@ -1,3 +1,4 @@
+import { exampleGoal, switchScope, targetCheck } from './targets.js'
 import { mealGuide } from './meal-guide.js'
 import {
   tr,
@@ -54,8 +55,6 @@ const metrics = (v) =>
         fmt(n) + ' ' + units[i] + (i ? ' ' + tr(names[i]).toLowerCase() : ''),
     )
     .join(' · ')
-const start = [2000, 120, 245, 60],
-  single = [500, 30, 59, 16]
 const key = 'swapp-1'
 let session = null,
   draft,
@@ -178,7 +177,8 @@ function setup(edit = false) {
     remember: remembered,
     extras: structuredClone(session?.extras ?? []),
     day: session?.day ?? true,
-    goal: session?.goal.slice() ?? start.slice(),
+    goal: session?.goal.slice() ?? exampleGoal(true),
+    goals: {},
     selected: session?.plates.map((p) => p.id) ?? [0, 1, 2, 3],
     weights: defaults.slice(),
   }
@@ -191,12 +191,12 @@ function drawSetup() {
  <div class="layout"><section class="setup"><div class="line"><h2>${day ? tr('Which meals are you planning?') : tr('Choose one meal')}</h2><span class="badge">${selected.length}${isSpanish() && selected.length === 1 ? ' elegida' : tr(' selected')}</span></div>
  <div class="choices">${meals.map((m, i) => btn('choose ' + i, `${img(art[i])}<b>${tr(m)}</b><span>${selected.includes(i) ? '✓' : ''}</span>`, 'choice c' + i + (selected.includes(i) ? ' checked' : ''), '', `aria-pressed="${selected.includes(i)}" ${editing ? 'disabled' : ''}`)).join('')}</div>
  <div class="line targets"><h2>${tr('Nutrition targets')}</h2><div class="switch">${[tr('Whole day'), tr('Per meal')].map((x, i) => btn('scope ' + i, x, day === !i ? 'on' : '', '', editing ? 'disabled' : '')).join('')}</div></div>
- <div class="fields">${names.map((x, i) => `<label>${tr(x)}<span><input id="n${i}" type="number" min="0" step="any" value="${goal[i]}" aria-label="${tr(x)}">${units[i]}</span></label>`).join('')}</div>
- <div id="notice"></div>
+ <div class="fields">${names.map((x, i) => `<label>${tr(x)}<span><input id="n${i}" type="number" min="0" step="any" value="${Number.isFinite(goal[i]) ? goal[i] : ''}" aria-label="${tr(x)}">${units[i]}</span></label>`).join('')}</div>
+ <div id="notice" aria-live="polite"></div>
  <div class="rememberPlan"><label><input id="remember" type="checkbox" autocomplete="off" ${draft.remember ? 'checked' : ''}>${tr(' Remember my plans on this device')}</label>
  <small>${tr('Save only the latest goals, meal split, ingredients and portions in this browser. Anyone using this profile can see them. Uncheck to erase the saved copy.')}</small></div><div class="line bottom"><p class="small">${editing ? tr('Start over to change meal selection.') : tr('Example values. Enter your own goals.')}</p>${btn('begin', (editing ? tr('Save changes') : tr('Save and plan')) + icon('arrow'), 'primary')}</div></section>
  <section class="summary"><div class="line"><h2>${day ? tr('Starting split') : tr('Meal target')}</h2>${btn('guide', icon('help'), 'square', tr('How meal targets work'))}</div>
- <p>${day ? tr('Adjust each share of your daily calories.') : tr('These goals apply to one plate.')}</p>
+ <p>${day ? tr('Adjust each share of your daily calories.') : tr('Use calories and macros for this meal only. Adjust the example values to fit your portion.')}</p>
  <div id="split"></div>
  <div class="tip bottom"><b>${day ? tr('How the split works') : tr('Planning one meal')}</b><p>${day ? tr('Logging a meal updates the remaining targets. Locked quantities and minimum portions stay in place.') : tr('You can swap ingredients and lock portions without setting a full day’s goals.')}</p></div></section></div>`
   $('#remember').onchange = (e) => {
@@ -223,42 +223,66 @@ function splitCalories() {
   )
 }
 function drawSplit() {
-  const { selected, day, weights, goal } = draft
+  const { selected, day, weights } = draft
+  const check = targetCheck(draft)
   const w = selected.reduce((s, i) => s + weights[i], 0)
-  $('#split').innerHTML =
-    `<div class="bar">${selected.map((i) => `<i class="c${i}" style="width:${(100 * weights[i]) / w}%"></i>`).join('')}</div>` +
-    selected
-      .map(
-        (i) =>
-          `<div class="line share"><i class="c${i}"></i><b>${tr(meals[i])}</b><span>${fmt((100 * weights[i]) / w)}%</span><strong>${kcal((splitCalories() * weights[i]) / w)}</strong></div>`,
-      )
-      .join('') +
-    (day && selected.length > 1
-      ? btn('adjust', icon('sliders') + tr(' Adjust split'), 'text')
-      : '')
+  $('#split').innerHTML = check.error
+    ? ''
+    : `<div class="bar">${selected.map((i) => `<i class="c${i}" style="width:${(100 * weights[i]) / w}%"></i>`).join('')}</div>` +
+      selected
+        .map(
+          (i) =>
+            `<div class="line share"><i class="c${i}"></i><b>${tr(meals[i])}</b><span>${fmt((100 * weights[i]) / w)}%</span><strong>${kcal((splitCalories() * weights[i]) / w)}</strong></div>`,
+        )
+        .join('') +
+      (day && selected.length > 1
+        ? btn('adjust', icon('sliders') + tr(' Adjust split'), 'text')
+        : '')
   $('#split').insertAdjacentHTML(
     'beforeend',
     `<div class="outsideActions">${outsideButton(draft)}${draft.extras.length ? '<small>' + kcal(outsideTotal(draft.extras)[0]) + (day ? tr(' already consumed') : tr(' separate from this meal')) + '</small>' : ''}</div>`,
   )
-  const [k, p, c, f] = goal
-  const block =
-    goal.some((n) => !Number.isFinite(n) || n < 0 || n > 100000) ||
-    k <= 0 ||
-    !(p + c + f)
-      ? tr(
-          'Enter positive calories and at least one macro. Check all four fields.',
-        )
-      : day && k <= 1200
+  const errors = {
+    oneMeal: tr(
+      'Whole day requires at least two meals. Select another meal or switch to Per meal and adjust calories and macros for one plate.',
+    ),
+    selection: tr('Check the meals you selected.'),
+    values: tr(
+      'Enter positive calories and at least one macro. Check all four fields.',
+    ),
+    dailyMinimum: tr(
+      'Swapp does not plan full days at or below 1,200 kcal. Review this target with a registered dietitian.',
+    ),
+  }
+  const warnings = []
+  if (check.high)
+    warnings.push(
+      day
         ? tr(
-            'Swapp does not plan full days at or below 1,200 kcal. Review this target with a registered dietitian.',
+            'These targets are high compared with the daily example. Check the quantities and units.',
           )
-        : ''
-  const diff = 4 * (p + c) + 9 * f - k
-  $('#notice').innerHTML =
-    block || Math.abs(diff) > k * 0.1
-      ? `<p class="${block ? 'error' : 'warn'}">${block || tr('Your macros suggest about ') + kcal(k + diff) + tr('. Matching all four values may be difficult.')}</p>`
+        : tr(
+            'These targets look high for one meal. Check that you entered calories and macros for a single plate.',
+          ),
+    )
+  if (check.mismatch)
+    warnings.push(
+      tr('Your macros suggest about ') +
+        kcal(check.energy) +
+        tr('. Matching all four values may be difficult.'),
+    )
+  $('#notice').innerHTML = check.error
+    ? `<p class="error">${errors[check.error]}</p>`
+    : warnings.length
+      ? `<div class="warn">${warnings.join(' ')}<label class="targetReview"><input id="reviewTargets" type="checkbox">${day ? tr('I checked my daily calories and macros.') : tr('I checked the calories and macros for this meal.')}</label></div>`
       : ''
-  $('[data-a="begin"]').disabled = !!block
+  const review = $('#reviewTargets')
+  const update = () => {
+    $('[data-a="begin"]').disabled =
+      !!check.error || (!!review && !review.checked)
+  }
+  if (review) review.onchange = update
+  update()
 }
 function adjust() {
   const { selected, weights } = draft
@@ -297,19 +321,29 @@ function normalize() {
 function begin(example = false) {
   if (example) {
     const { extras, remember } = draft
-    setup()
-    Object.assign(draft, { extras, remember })
+    draft = {
+      day: true,
+      selected: [0, 1, 2, 3],
+      weights: defaults.slice(),
+      goal: exampleGoal(true),
+      extras,
+      remember,
+    }
   }
   const { day, goal, selected, weights, editing } = draft
-  const plates = selected.map((id, i) => ({
-    ...(editing
-      ? session.plates[i]
-      : {
-          id,
-          catalogVersion: 2,
-          logged: false,
-          rows: groups.map((_, g) => row(g)),
-        }),
+  const check = targetCheck(draft)
+  if (
+    check.error ||
+    ((check.high || check.mismatch) && !$('#reviewTargets')?.checked)
+  )
+    return
+  const plates = selected.map((id) => ({
+    ...((example ? null : session?.plates.find((plate) => plate.id === id)) ?? {
+      id,
+      catalogVersion: 2,
+      logged: false,
+      rows: groups.map((_, g) => row(g)),
+    }),
     weight: weights[id],
   }))
   remembered = draft.remember
@@ -938,10 +972,7 @@ function act(action) {
       return drawSetup()
     case 'scope':
       if (draft.day === !i) return
-      draft.day = !i
-      draft.selected = i ? [1] : [0, 1, 2, 3]
-      draft.goal = (i ? single : start).slice()
-      normalize()
+      switchScope(draft, !i)
       return drawSetup()
     case 'adjust':
       return adjust()
@@ -1176,7 +1207,11 @@ function route() {
     else link.removeAttribute('aria-current')
   }
   if (manual) calc.draw()
-  else if (!main.children.length) session ? draw() : setup()
+  else if (!main.children.length) {
+    // Reopen legacy one-plate day plans in setup, keeping the original ingredients.
+    if (session?.day && session.plates.length === 1) setup()
+    else session ? draw() : setup()
+  }
   window.scrollTo(0, 0)
 }
 const labels = [...document.querySelectorAll('[data-label]')].map((el) => [

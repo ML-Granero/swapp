@@ -43,6 +43,10 @@ The link shares the meal name, ingredients, quantities and preparation notes wit
 
 ## How planning works
 
+Choose **Whole day** for two to four meals or **Per meal** for one plate. While you edit, the two modes keep their targets separate. Review the example values before saving.
+
+Swapp asks you to confirm if the energy estimated from your macros (4 kcal per gram of protein or carbs and 9 per gram of fat) differs from your calorie target by more than 10%. It also asks if either value reaches twice the example for that mode (1,000 kcal per plate or 4,000 kcal per day). These prompts help catch entry mistakes. They do not establish dietary limits.
+
 The four-meal starting split is 25% breakfast, 30% lunch, 10% snack and 35% dinner. You can change it. Selecting fewer meals rescales the weights. Per-meal mode isolates one plate.
 
 **Lock meal** freezes a copy of the current plate. Each occupied row starts with its original ingredient. Move right for the closest alternative in that category and subgroup, then continue right for less similar options. Swapp checks allowed serving sizes and minimizes the absolute difference in grams of protein, then carbs, then fat. Calories break remaining ties. A close protein match can still have different fat and calorie totals. Each row keeps its original reference while you try other swaps. **Restore original** returns to the previous selections and locks. **Keep swaps** fixes the displayed portions for further planning. Logging accepts the displayed plate.

@@ -1,5 +1,11 @@
 # Novedades de Swapp
 
+## December 16, 2026
+
+### Correcciones importantes
+
+- **Objetivos por comida** — El planificador podía asignar las calorías y los macros de todo el día a un solo plato. Ahora exige al menos dos comidas para el día completo. Al pasar a «Por comida», conserva la comida elegida y usa objetivos independientes.
+
 ## December 15, 2026
 
 ### Funciones

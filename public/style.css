@@ -1685,3 +1685,21 @@ td:first-child {
     margin-right: auto;
   }
 }
+#notice .warn {
+  margin: 10px 0;
+}
+.targetReview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.targetReview input {
+  accent-color: var(--brand);
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin: 0;
+}

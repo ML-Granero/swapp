@@ -1,4 +1,17 @@
 export default {
+  'Whole day requires at least two meals. Select another meal or switch to Per meal and adjust calories and macros for one plate.':
+    'Para planificar el día completo, elegí al menos dos comidas. Sumá otra o pasá a «Por comida» y ajustá las calorías y los macros para un solo plato.',
+  'Check the meals you selected.': 'Revisá las comidas que elegiste.',
+  'Use calories and macros for this meal only. Adjust the example values to fit your portion.':
+    'Ingresá las calorías y los macros de esta comida. Ajustá los valores de ejemplo a tu porción.',
+  'These targets are high compared with the daily example. Check the quantities and units.':
+    'Estos objetivos son altos en comparación con el ejemplo diario. Revisá las cantidades y las unidades.',
+  'These targets look high for one meal. Check that you entered calories and macros for a single plate.':
+    'Estos objetivos parecen altos para una sola comida. Revisá que las calorías y los macros correspondan a un solo plato.',
+  'I checked my daily calories and macros.':
+    'Revisé las calorías y los macros del día.',
+  'I checked the calories and macros for this meal.':
+    'Revisé las calorías y los macros de esta comida.',
   Menu: 'Menú',
   'Plate tools': 'Opciones',
   Calories: 'Calorías',
@@ -66,7 +79,6 @@ export default {
   'How meal targets work': 'Cómo funcionan los objetivos',
   'Adjust each share of your daily calories.':
     'Ajustá el porcentaje de calorías de cada comida.',
-  'These goals apply to one plate.': 'Estos objetivos son para un solo plato.',
   'How the split works': 'Cómo se distribuyen las calorías',
   'Planning one meal': 'Planificá una comida',
   'Logging a meal updates the remaining targets. Locked quantities and minimum portions stay in place.':
