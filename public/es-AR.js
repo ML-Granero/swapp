@@ -178,8 +178,6 @@ export default {
   Swap: 'Variá tu',
   Review: 'Revisá tu',
   Build: 'Armá tu',
-  Logged: 'Registrado',
-  'On plate': 'En el plato',
   'Ranked swaps': 'Reemplazos',
   Ingredients: 'Ingredientes',
   'Nutrition by ingredient': 'Aporte por ingrediente',
