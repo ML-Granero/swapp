@@ -1,6 +1,33 @@
 import { isSpanish } from './i18n.js'
 export const meals = ['Breakfast', 'Lunch', 'Snack', 'Dinner']
 export const defaults = [25, 30, 10, 35]
+// A display tolerance only. Keep the solver, hard constraints and totals precise.
+export function inRange(value, target) {
+  if (target === 0) return value === 0
+  return Math.abs(value - target) <= target * 0.05 + Number.EPSILON * target
+}
+
+export function mainMealIndex(weights) {
+  const max = Math.max(...weights)
+  return weights.indexOf(max) === weights.lastIndexOf(max)
+    ? weights.indexOf(max)
+    : -1
+}
+
+// Move the largest share to the chosen meal. Break a tie by transferring
+// one percentage point from another joint leader. Preserve the total.
+export function prioritizeMeal(weights, index) {
+  const result = weights.slice()
+  const largest = result.indexOf(Math.max(...result))
+  ;[result[largest], result[index]] = [result[index], result[largest]]
+  const tie = result.findIndex((v, i) => i !== index && v === result[index])
+  if (tie >= 0) {
+    result[tie] = Math.round((result[tie] - 1) * 10) / 10
+    result[index] = Math.round((result[index] + 1) * 10) / 10
+  }
+  return result
+}
+
 export const bands = [
   [15, 30],
   [25, 40],

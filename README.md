@@ -47,13 +47,13 @@ Choose **Whole day** for two to four meals or **Per meal** for one plate. While 
 
 Swapp asks you to confirm if the energy estimated from your macros (4 kcal per gram of protein or carbs and 9 per gram of fat) differs from your calorie target by more than 10%. It also asks if either value reaches twice the example for that mode (1,000 kcal per plate or 4,000 kcal per day). These prompts help catch entry mistakes. They do not establish dietary limits.
 
-The four-meal starting split is 25% breakfast, 30% lunch, 10% snack and 35% dinner. You can change it. Selecting fewer meals rescales the weights. Per-meal mode isolates one plate.
+The four-meal starting split is 25% breakfast, 30% lunch, 10% snack and 35% dinner. In **Adjust split**, choose a main meal to swap its percentage with the largest share. If the largest shares tie, one percentage point moves from another leader to the chosen meal. You can still edit each share. Selecting fewer meals rescales the weights. Per-meal mode isolates one plate.
 
 **Lock meal** freezes a copy of the current plate. Each occupied row starts with its original ingredient. Move right for the closest alternative in that category and subgroup, then continue right for less similar options. Swapp checks allowed serving sizes and minimizes the absolute difference in grams of protein, then carbs, then fat. Calories break remaining ties. A close protein match can still have different fat and calorie totals. Each row keeps its original reference while you try other swaps. **Restore original** returns to the previous selections and locks. **Keep swaps** fixes the displayed portions for further planning. Logging accepts the displayed plate.
 
 The meal counters compare against the meal's share of the remaining day after accounting for the other meals. The current plate's own minimums and locks cannot inflate its targets. The optimizer still reserves those amounts when balancing the rest of the day.
 
-Swapp subtracts what you’ve already eaten and divides the remaining calories and macros among open meals. It adjusts unlocked portions in practical steps. You’ll see a match only when all four targets are met.
+Swapp subtracts what you’ve already eaten and divides the remaining calories and macros among open meals. It adjusts unlocked portions in practical steps. Swapp shows “In range” for each value within ±5% of its target. The overall indication requires all four to be in range. A zero target matches only zero. This is a display convention, not a medical standard.
 
 Green indicates an amount at or under target. Lime starts just above target and runs through 5% over or 1 g (10 kcal), whichever is larger. Yellow runs through 10% over or 2 g (20 kcal), whichever is larger. Orange means a larger excess. These are interface choices. Only blocking errors are red.
 
@@ -66,7 +66,7 @@ Green indicates an amount at or under target. Lime starts just above target and 
 | Snack | 10% | 5–15% | 100–300 kcal |
 | Dinner | 35% | 25–40% | 500–800 kcal |
 
-The ranges are product defaults for three meals and **one** snack. They are not clinical cutoffs. [Harvard's Nutrition Source](https://nutritionsource.hsph.harvard.edu/snacking/) gives a rule of thumb of 150–250 kcal per snack. The [Nordic Nutrition Recommendations](https://pub.norden.org/nord2023-003/meal-patterns.html) found insufficient evidence to prescribe meal patterns based on health effects.
+The ranges are product defaults for three meals and **one** snack. They are not clinical cutoffs. The [Nordic Nutrition Recommendations](https://pub.norden.org/nord2023-003/meal-patterns.html) found insufficient evidence to prescribe meal patterns based on health effects.
 
 [USDA What We Eat in America](https://www.ars.usda.gov/Services/docs.htm?docid=18349), August 2021–August 2023, tables 13, 17, 21 and 25, reports U.S. adults aged 20+ consumed 18%, 24%, 35% and 23% of energy at breakfast, lunch, dinner and **all snack occasions combined**, respectively. Survey averages describe habits. A single 500 kcal snack can fit some plans.
 

@@ -43,7 +43,9 @@ import {
   minimum,
   values,
   refresh,
-  guidance,
+  inRange,
+  mainMealIndex,
+  prioritizeMeal,
   mealTarget,
   rankedSwaps,
   proteinBudget,
@@ -206,7 +208,7 @@ function drawSetup() {
   main.innerHTML = `<div class="line heading"><div><h1>${editing ? tr('Edit plan') : tr('Plan your meals')}</h1><p>${tr('Choose your meals and set your nutrition targets.')}</p></div>${editing ? btn('cancel', tr('Cancel'), 'outline') : btn('example', icon('spark') + tr(' Try an example'), 'text')}</div>
  <div class="layout"><section class="setup"><div class="line"><h2>${day ? tr('Choose 2 to 4 meals') : tr('Choose one meal')}</h2><span class="badge">${selected.length}${isSpanish() && selected.length === 1 ? ' elegida' : tr(' selected')}</span></div>
  <div class="choices">${meals.map((m, i) => btn('choose ' + i, `${img(art[i])}<b>${tr(m)}</b><span>${selected.includes(i) ? '✓' : ''}</span>`, 'choice c' + i + (selected.includes(i) ? ' checked' : ''), '', `aria-pressed="${selected.includes(i)}" ${!canChooseMeal(draft, i) ? 'disabled' : ''}`)).join('')}</div>
- <div class="line targets"><h2>${tr('Nutrition targets')}</h2><div class="switch">${[tr('Whole day'), tr('Per meal')].map((x, i) => btn('scope ' + i, x, day === !i ? 'on' : '', '', `aria-pressed="${day === !i}"`)).join('')}</div></div>
+ <div class="line targets"><div class="referenceLine"><h2>${tr('Nutrition targets')}</h2>${helpTip(tr('About your targets'), tr('Your needs vary with your routine and activity. Use your own targets or the ones you agreed on with a nutrition professional.'))}</div><div class="switch">${[tr('Whole day'), tr('Per meal')].map((x, i) => btn('scope ' + i, x, day === !i ? 'on' : '', '', `aria-pressed="${day === !i}"`)).join('')}</div></div>
  <div class="fields">${names.map((x, i) => `<label>${tr(x)}<span><input id="n${i}" type="number" min="0" step="any" value="${Number.isFinite(goal[i]) ? goal[i] : ''}" aria-label="${tr(x)}">${units[i]}</span></label>`).join('')}</div>
  <div id="notice" aria-live="polite"></div>
  <div class="rememberPlan"><label><input id="remember" type="checkbox" autocomplete="off" ${draft.remember ? 'checked' : ''}>${tr(' Remember my plans on this device')}</label>
@@ -300,14 +302,23 @@ function drawSplit() {
   if (review) review.onchange = update
   update()
 }
+function helpTip(label, text) {
+  return `<details class="tools helpTip"><summary aria-label="${label}">${icon('help')}</summary><span>${text}</span></details>`
+}
 function adjust() {
   const { selected, weights } = draft
   modal(
     tr('Adjust the split'),
-    `<p>${tr('Set each meal’s share of ')}${kcal(splitCalories())}${tr('. The percentages should add up to 100.')}</p>
+    `<p>${tr('Give the main meal the largest share of ')}${kcal(splitCalories())}${tr('. The percentages should add up to 100.')}</p>
+ <label class="line mainMeal">${tr('Main meal')}<select id="mainMeal"><option value="-1" disabled>${tr('Equal largest shares')}</option>${selected.map((id, i) => `<option value="${i}">${tr(meals[id])}</option>`).join('')}</select></label>
  ${selected.map((i) => `<label class="line share"><b>${tr(meals[i])}</b><small>${selected.length === 4 ? bands[i].join('–') + tr('% guide') : ''}</small><input class="weight" type="number" min="1" max="100" step="0.1" value="${weights[i]}">%</label>`).join('')}
  <div id="advice"></div><div class="line">${btn('standard', tr('Use default split'), 'outline')}${btn('apply', tr('Apply split'), 'primary')}</div>`,
   )
+  $('#mainMeal').onchange = (e) => {
+    const next = prioritizeMeal(percentages(), Number(e.target.value))
+    dialog.querySelectorAll('.weight').forEach((el, i) => (el.value = next[i]))
+    advice()
+  }
   advice()
 }
 const percentages = () =>
@@ -317,15 +328,9 @@ function advice() {
     sumW = ws.reduce((a, b) => a + b, 0)
   $('[data-a="apply"]').disabled =
     Math.abs(sumW - 100) > 0.001 || ws.some((v) => v < 1 || v > 100)
-  const comments = ws.map((w, j) => {
-    const i = draft.selected[j],
-      size = guidance(i, w, 100)
-    return size && ws.length === 4
-      ? `${tr(meals[i])}${tr(' is ')}${tr(size)}${tr(' than the guide at ')}${kcal((splitCalories() * w) / 100)}. ${i === 2 && size === 'larger' ? tr('You can shift some to breakfast or keep it here.') : ''}`
-      : ''
-  })
-  $('#advice').innerHTML =
-    `<p>${tr('Total · ')}${fmt(sumW)}%</p><p>${comments.join(' ')}</p>`
+  $('#mainMeal').disabled = $('[data-a="apply"]').disabled
+  $('#mainMeal').value = String(mainMealIndex(ws))
+  $('#advice').innerHTML = `<p>${tr('Total · ')}${fmt(sumW)}%</p>`
 }
 function normalize() {
   const ids = draft.selected,
@@ -523,10 +528,10 @@ function counters(t, g) {
     .map((v, i) => {
       const shade = grade(v, g[i], i),
         diff = v - g[i],
-        met = Math.abs(diff) < 1e-7,
+        met = inRange(v, g[i]),
         over = diff > 0 && !met
 
-      return `<div class="counter ${shade}"><div class="line"><b>${tr(names[i])}</b><strong >${met ? tr('Met') : fmt(Math.abs(diff)) + ' ' + units[i] + (over ? tr(' over') : tr(' left'))}</strong></div>
+      return `<div class="counter ${shade}"><div class="line"><b>${tr(names[i])}</b><strong >${met ? tr('In range') : fmt(Math.abs(diff)) + ' ' + units[i] + (over ? tr(' over') : tr(' left'))}</strong></div>
  <div class="meter"><i style="width:${Math.min(100, g[i] ? (100 * v) / g[i] : v ? 100 : 0)}%"></i></div><small>${fmt(v)} ${units[i]}${tr(' actual · Target ')}${fmt(g[i])} ${units[i]}</small></div>`
     })
     .join('')
@@ -542,14 +547,13 @@ function draw() {
     daily = day && tab === 'day'
   const preview = daily ? all : t,
     limit = daily ? goal : target
-  const matched = preview.every((v, i) => Math.abs(v - limit[i]) < 1e-7)
+  const matched = preview.every((v, i) => inRange(v, limit[i]))
   const gap = (day ? dayTotal(session, minimum) : minimum(p)).map(
     (v, i) => v - goal[i],
   )
-  const size = plates.length === 4 && guidance(p.id, t[0], goal[0])
   const warnings = gap
     .map((v, i) =>
-      v > 1e-7
+      v > 0 && !inRange(goal[i] + v, goal[i])
         ? (v < 0.005 ? '&lt;' + fmt(0.01) : fmt(v)) +
           ' ' +
           units[i] +
@@ -569,19 +573,17 @@ function draw() {
       tr(' by ') +
       warnings.join(', ') +
       tr('. Try a swap or unlock a portion.')
-    : active(p).length && size && (size === 'larger' || p.logged)
-      ? `${tr('This ')}${tr(meals[p.id]).toLowerCase()}${tr(' is ')}${tr(size)}${tr(' than the guide at ')}${fmt((t[0] * 100) / goal[0])}${tr('% of the day. ')}${size === 'larger' && p.id === 2 ? tr('Keep it or move some to an open meal.') : tr('Keep it if it suits your plan.')}`
-      : p.logged
-        ? tr('This plate is logged. Edit it to adjust ingredients or portions.')
-        : matched
-          ? tr('All four targets met.')
-          : active(p).length
-            ? tr(
-                'Select a center tile to change the portion or check how to weigh it.',
-              )
-            : tr(
-                'Choose a center tile or click a food to start. Only the center column counts.',
-              )
+    : p.logged
+      ? tr('This plate is logged. Edit it to adjust ingredients or portions.')
+      : matched
+        ? tr('All four values are within range.')
+        : active(p).length
+          ? tr(
+              'Select a center tile to change the portion or check how to weigh it.',
+            )
+          : tr(
+              'Choose a center tile or click a food to start. Only the center column counts.',
+            )
   const swapping = !!p.original
   const controls = p.logged
     ? ''
@@ -599,13 +601,13 @@ function draw() {
  ${swapping ? `<div class="swapGuide">${tr('Move right for the closest swap first. Ranked by protein, then carbs, then fat.')}</div>` : ''}
  <div class="columns"><span>${tr('Category')}</span><span>${tr('On your plate')}</span><span>${swapping ? tr('Rank') : tr('Lock')}</span></div>
  <div class="reels ${swapping ? 'ranked' : ''}" style="--rows:${groups.length}">${p.rows.map((r, i) => reel(r, i, p)).join('')}</div>${swapping ? swapSummary(p, t) : ''}
- <div class="bottom"><p class="tip ${warnings.length ? gradeForGap : !swapping && size === 'larger' ? 'warn' : ''}" role="status">${swapping && !warnings.length ? tr('Choose “Keep swaps” to save these portions or log the plate now.') : msg}</p>
+ <div class="bottom"><p class="tip ${warnings.length ? gradeForGap : ''}" role="status">${swapping && !warnings.length ? tr('Choose “Keep swaps” to save these portions or log the plate now.') : msg}</p>
  <div class="line">${swapping ? btn('keepMeal', tr('Keep swaps'), 'primary') : ''}${btn('log', (p.logged ? tr('Edit') : tr('Log')) + ' ' + tr(meals[p.id]).toLowerCase() + (p.logged ? '' : icon('arrow')), 'primary', '', active(p).length ? '' : 'disabled')}</div></div></section>
  <section class="summary"><div class="line"><h2>${daily ? tr('Day forecast') : p.logged ? tr('Logged plate') : tr('Plate totals')}</h2>${day ? `<div class="switch">${btn('view meal', tr('Meal'), !daily ? 'on' : '')}${btn('view day', tr('Day'), daily ? 'on' : '')}</div>` : ''}</div>
- <p>${daily ? tr('Planned meals, logged meals and extras') : p.logged ? tr('Amounts saved for this meal') : tr('Compared with your ') + tr(meals[p.id]).toLowerCase() + tr(' targets')}</p>
+ <div class="referenceLine"><p>${daily ? tr('Planned meals, logged meals and extras') : p.logged ? tr('Amounts saved for this meal') : tr('Compared with your ') + tr(meals[p.id]).toLowerCase() + tr(' targets')}</p>${helpTip(tr('Reference range'), tr('Up to 5% above or below each target counts as in range. This is a planning guide, not a health limit. A zero target only matches zero.'))}</div>
  <div aria-live="polite">${counters(preview, limit)}</div>
  ${recipeReady(p) ? recipeButton(p.id) : ''}
- <div class="tip bottom"><b>${day ? tr('Day total · ') + kcal(all[0]) : tr('Plate total · ') + kcal(t[0])}</b><p>${day ? plates.filter((x) => x.logged).length + tr(' of ') + plates.length + tr(' meals logged · ') + (all[0] > goal[0] ? kcal(all[0] - goal[0]) + tr(' over') : kcal(goal[0] - all[0]) + tr(' left')) : session.extras?.length ? tr('Plate + outside meals · ') + metrics(all) : tr('Portions adjust as you swap.')}</p><div class="outsideActions">${outsideButton(session)}${day ? btn('overview', tr('Review day ') + icon('arrow'), 'text') : ''}</div></div></section></div>
+ <div class="tip bottom"><b>${day ? tr('Day total · ') + kcal(all[0]) : tr('Plate total · ') + kcal(t[0])}</b><p>${day ? plates.filter((x) => x.logged).length + tr(' of ') + plates.length + tr(' meals logged · ') + (inRange(all[0], goal[0]) ? tr('In range') : all[0] > goal[0] ? kcal(all[0] - goal[0]) + tr(' over') : kcal(goal[0] - all[0]) + tr(' left')) : session.extras?.length ? tr('Plate + outside meals · ') + metrics(all) : tr('Portions adjust as you swap.')}</p><div class="outsideActions">${outsideButton(session)}${day ? btn('overview', tr('Review day ') + icon('arrow'), 'text') : ''}</div></div></section></div>
  <p class="hint">${tr('Click a category to filter, use the arrows to swap, or select + to add another row.')}</p>`
   $('.reels').scrollTop = scroll
   if (

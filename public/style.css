@@ -1745,3 +1745,57 @@ td:first-child {
     margin-top: 4px;
   }
 }
+.referenceLine {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+.referenceLine p {
+  margin: 0;
+}
+.summary .referenceLine {
+  margin-top: 5px;
+  font-size: 14px;
+}
+.referenceLine .helpTip {
+  position: static;
+  flex-shrink: 0;
+}
+.helpTip summary {
+  padding: 4px;
+  color: var(--muted);
+}
+.helpTip summary svg {
+  width: 16px;
+  height: 16px;
+}
+.helpTip span {
+  position: absolute;
+  z-index: 12;
+  left: 0;
+  top: calc(100% + 3px);
+  width: min(290px, 76vw);
+  padding: 14px;
+  font:
+    500 14px/1.45 DM,
+    Arial,
+    sans-serif;
+  color: white;
+  background: var(--brand);
+  border-radius: 12px;
+  box-shadow: 0 5px 15px #12342522;
+}
+#mainMeal {
+  font: inherit;
+  color: var(--ink);
+  background: var(--light);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  max-width: 100%;
+}
+.mainMeal {
+  gap: 6px;
+  flex-wrap: wrap;
+}

@@ -395,3 +395,35 @@ test('eggs and every sliced bread balance in half units starting at one half', (
     }
   }
 })
+
+import { inRange, mainMealIndex, prioritizeMeal } from '../public/planner.js'
+test('the display margin is symmetric, inclusive and relative to each target', () => {
+  for (const goal of [500, 30, 59, 16, 0.1]) {
+    for (const factor of [0.95, 1, 1.05])
+      assert.ok(inRange(goal * factor, goal))
+    for (const factor of [0.949, 1.051])
+      assert.equal(inRange(goal * factor, goal), false)
+  }
+  assert.ok(inRange(0, 0))
+  assert.equal(inRange(0.001, 0), false)
+})
+test('main meal takes the largest share without changing the sum, including ties', () => {
+  for (const weights of [
+    defaults,
+    [50, 50],
+    [33.3, 33.3, 33.4],
+    [25, 25, 25, 25],
+    [30, 30, 10, 30],
+    [20, 40, 15, 25],
+  ]) {
+    for (const i of weights.keys()) {
+      const next = prioritizeMeal(weights, i)
+      assert.equal(mainMealIndex(next), i)
+      assert.ok(Math.abs(next.reduce((a, b) => a + b) - 100) < 1e-7)
+      assert.ok(next.every((x) => x >= 1))
+    }
+  }
+  assert.deepEqual(prioritizeMeal(defaults, 1), [25, 35, 10, 30])
+  assert.deepEqual(defaults, [25, 30, 10, 35])
+  assert.equal(mainMealIndex([50, 50]), -1)
+})

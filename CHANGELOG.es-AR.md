@@ -2,6 +2,11 @@
 
 ## December 16, 2026
 
+### Funciones
+
+- **Comida principal** — Sumamos un selector en «Ajustar distribución». Podés elegir qué comida recibe el mayor porcentaje inicial y ajustar el resto.
+- **Margen de referencia** — Ahora te mostramos cuándo las calorías y cada macro quedan dentro del 5 % de su objetivo para que puedas comparar porciones sin buscar una coincidencia exacta.
+
 ### Correcciones importantes
 
 - **Edición del plan** — El planificador obligaba a empezar de nuevo para cambiar las comidas o el modo. Ahora «Volver al inicio» permite editar el plan y conserva los ingredientes de las comidas que siguen seleccionadas.

@@ -29,8 +29,8 @@ export default {
   Close: 'Cerrar',
   'About Swapp': 'Sobre Swapp',
   'Same goals. More variety.': 'Mismos objetivos. Más variedad.',
-  'You’ve got a plan for calories, protein, carbs and fat. But chicken and rice again? Swapp helps you try new combinations without doing the portion math from scratch.':
-    'Ya sabés cuántas calorías, proteínas, carbohidratos y grasas querés consumir. Pero ¿otra vez pollo con arroz? Con Swapp podés variar tus comidas sin volver a calcular cada porción.',
+  'Chicken and rice again? Swapp helps you vary your meals and understand what each ingredient contributes while following your personal goals and the guidance of your nutrition professional.':
+    '¿Otra vez pollo con arroz? Swapp te ayuda a variar tus comidas y entender qué aporta cada ingrediente, respetando tus necesidades y las recomendaciones de tu profesional de nutrición.',
   'What could I swap in for lunch?': '¿Cómo puedo variar el almuerzo?',
   'Start with your meal or daily targets. Try salmon and potatoes in place of chicken and rice. Swapp suggests portions and shows how close you are to each target. Lock what you want to keep and let the rest adjust.':
     'Ingresá tus objetivos diarios o por comida. Probá reemplazar el pollo y el arroz por salmón y papas. Swapp te sugiere porciones y te muestra cuánto te falta para llegar a cada objetivo. Fijá lo que quieras mantener y dejá que el resto se ajuste.',
@@ -48,14 +48,21 @@ export default {
   'Flexible range': 'Rango flexible',
   'At 2,000 kcal': 'Con 2.000 kcal',
   'Reading the bars': 'Cómo leer las barras',
-  'Each bar tracks your progress and shows whether you’re slightly, moderately or well over your target. The numbers show how many calories or grams you have left or how far over you are.':
-    'Cada barra muestra tu progreso y, si superás el objetivo, indica si el exceso es leve, moderado o alto. Los números te dicen cuántas calorías o gramos te faltan o cuánto te pasaste.',
-  'A 500 kcal snack can fit your day. It uses 25% of a 2,000 kcal plan. To make it smaller, try 200 kcal and split the other 300 across open meals. Keep a larger snack if it suits you.':
-    'Una merienda de 500 kcal representa el 25% de un plan de 2.000 kcal. Si preferís algo más liviano, probá con 200 kcal y repartí las otras 300 entre las comidas pendientes. Elegí lo que mejor se adapte a vos.',
-  'Swapp subtracts logged meals and reserves locked portions and minimum servings. Other portions can change as you plan. Only the centered ingredients count. All four targets must match for a full match.':
-    'Swapp descuenta las comidas registradas y respeta las porciones fijas y mínimas. Las demás cantidades se pueden ajustar. Solo cuentan los ingredientes del centro. Para alcanzar todos los objetivos tienen que coincidir los cuatro valores.',
-  ' suggests 150–250 kcal per snack as a rule of thumb. ':
-    ' sugiere entre 150 y 250 kcal por colación como referencia. ',
+  'Reference range': 'Margen de referencia',
+  'In range': 'En rango',
+  'Up to 5% above or below each target counts as in range. This is a planning guide, not a health limit. A zero target only matches zero.':
+    'Cada valor está en rango si queda hasta un 5 % por encima o por debajo de su objetivo. Es una referencia para planificar, no un límite médico. Si el objetivo es cero, solo coincide el cero.',
+  'Main meal': 'Comida principal',
+  'Equal largest shares': 'Sin principal definida',
+  'Give the main meal the largest share of ':
+    'Asigná a la comida principal la mayor parte de las ',
+  'About your targets': 'Sobre tus objetivos',
+  'Your needs vary with your routine and activity. Use your own targets or the ones you agreed on with a nutrition professional.':
+    'Tus necesidades varían según tu rutina y actividad. Usá tus objetivos o los que acordaste con tu profesional de nutrición.',
+  'Choose a main meal in Adjust split. Its starting share is the largest. Adjust the other shares to suit your routine and appetite. A snack can be a full afternoon meal.':
+    'En «Ajustar distribución» podés elegir qué comida recibe el mayor porcentaje inicial. Adaptá el reparto a tus horarios y apetito. La merienda también puede ser una comida completa.',
+  'Swapp accounts for logged meals, extras and fixed portions when dividing the remaining targets. Only ingredients in the center column count toward the plate.':
+    'Swapp tiene en cuenta las comidas registradas, los extras y las porciones fijas al repartir los objetivos pendientes. Solo los ingredientes de la columna central cuentan para el plato.',
   ' found insufficient evidence for universal meal patterns. Ask a registered dietitian about your own needs.':
     ' no encontró evidencia suficiente para recomendar una distribución universal. Consultá con un profesional de nutrición para definir tus objetivos.',
   'Edit targets': 'Editar objetivos',
@@ -159,7 +166,8 @@ export default {
   '% of the day. ': '% del día. ',
   'This plate is logged. Edit it to adjust ingredients or portions.':
     'Ya registraste este plato. Editalo para cambiar ingredientes o porciones.',
-  'All four targets met.': 'Alcanzaste los cuatro objetivos.',
+  'All four values are within range.':
+    'Los cuatro valores están dentro del margen de referencia.',
   'Select a center tile to change the portion or check how to weigh it.':
     'Elegí un ingrediente del centro para ajustar la porción o ver cómo pesarlo.',
   'Choose a center tile or click a food to start. Only the center column counts.':

@@ -2,6 +2,11 @@
 
 ## December 16, 2026
 
+### Features
+
+- **Main meal** — We added a main meal selector to Adjust split. You can give any meal the largest starting share and fine-tune the percentages.
+- **Reference range** — We now show you when calories and each macro are within 5% of their targets, so you can compare portions without matching every number exactly.
+
 ### Major bug fixes
 
 - **Plan editing** — The planner required a reset to change meals or planning mode. Back to setup now lets users edit the plan and keeps the ingredients in retained meals.

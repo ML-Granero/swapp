@@ -307,3 +307,7 @@ nav .workflows a + a {
 nav .workflows a:hover {
   filter: brightness(0.93);
 }
+.foodNotes summary {
+  font-weight: 650;
+  color: var(--brand);
+}

@@ -51,7 +51,7 @@ for (const es of [0, 1]) {
     return `<div class="sample"><img width="100" height="100" alt="" src="/foods/${food.icon}.png"><b>${label}</b><span>${portion(food, q)}</span><strong>${fmt(values({ food, q })[2])} g</strong></div>`
   }
   function landing() {
-    return `<div class="hero"><div><h1>${headings[0]}</h1><p class="lead">${tr('Same goals. More variety.')}</p><p>${tr('You’ve got a plan for calories, protein, carbs and fat. But chicken and rice again? Swapp helps you try new combinations without doing the portion math from scratch.')}</p></div>
+    return `<div class="hero"><div><h1>${headings[0]}</h1><p class="lead">${tr('Same goals. More variety.')}</p><p>${tr('Chicken and rice again? Swapp helps you vary your meals and understand what each ingredient contributes while following your personal goals and the guidance of your nutrition professional.')}</p></div>
  <figure><figcaption>${say('About 28 g of carbs either way', 'Dos formas de sumar unos 28 g de carbohidratos')}</figcaption><div class="pair">${sample('Rice', 100, say('Cooked rice', 'Arroz cocido'))}${icon('swap')}${sample('Potato', 140, say('Boiled potato', 'Papa hervida'))}</div></figure></div>
  <div class="how"><h2>${say('How to use Swapp', 'Cómo usar Swapp')}</h2>
  <div class="paths">
@@ -60,7 +60,7 @@ for (const es of [0, 1]) {
  <div class="guides">${guideLink(1)}${guideLink(2)}</div>`
   }
   function catalog() {
-    return `<p>${descriptions[1]}</p><label hidden id="finder">${tr('Search ingredients')}<input type="search" autocomplete="off"></label><p aria-live="polite" id="matches">${foods.length} ${say('ingredients', 'ingredientes')}</p>${groups
+    return `<p>${descriptions[1]}</p><details class="foodNotes"><summary>${say('How to read portions', 'Cómo leer las porciones')}</summary><p>${say('Portions are examples. Check whether the weight is raw or cooked. Foods with similar macros may differ in fiber, vitamins and minerals.', 'Las porciones son ejemplos. Fijate si el peso corresponde al alimento crudo o cocido. Dos alimentos con macros similares pueden aportar distintas cantidades de fibra, vitaminas y minerales.')}</p><p>${say('Vegetables add variety. Grains, legumes and tubers provide energy. Oils, nuts and seeds supply fats.', 'Las verduras suman variedad. Los cereales, las legumbres y los tubérculos aportan energía. Los aceites, los frutos secos y las semillas aportan grasas.')}</p></details><label> hidden id="finder">${tr('Search ingredients')}<input type="search" autocomplete="off"></label><p aria-live="polite" id="matches">${foods.length} ${say('ingredients', 'ingredientes')}</p>${groups
       .map((name, g) => {
         const rows = foods
           .filter((f) => f.group === g)
