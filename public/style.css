@@ -1707,16 +1707,41 @@ td:first-child {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 0 12px;
 }
-.planTitle button {
-  font-size: 14px;
-  padding: 6px 10px;
+.backToSetup {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  padding: 6px 3px;
+  gap: 4px;
+}
+.backToSetup svg {
+  width: 14px;
+  height: 14px;
+  transform: rotate(180deg);
+}
+.backToSetup:hover:not(:disabled),
+.backToSetup:focus-visible {
+  color: var(--brand);
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (pointer: coarse) {
+  .backToSetup {
+    min-height: 44px;
+  }
 }
 @media (max-width: 680px) {
   .planTitle {
+    flex-direction: column-reverse;
     align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
+  }
+  .backToSetup {
+    padding-left: 0;
+  }
+  main:has(.picker) .heading {
+    margin-top: 4px;
   }
 }
