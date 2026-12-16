@@ -43,3 +43,25 @@ test('unrecognized foods, invalid portions and malformed storage are ignored', (
   ])
     assert.equal(restorePlan(input), null)
 })
+
+test('legacy egg and bread portions gain half steps without changing locks or new custom limits', () => {
+  const saved = JSON.parse(snapshot(plan))
+  delete saved.catalogVersion
+  saved.plates[0].rows = ['Eggs', 'Wheat bread'].map((name) => ({
+    name,
+    q: 2,
+    lock: true,
+    min: 1,
+    max: 3,
+  }))
+  const restored = restorePlan(JSON.stringify(saved))
+  const rows = restored.plates[0].rows.filter((r) => r.food)
+  for (const row of rows) {
+    assert.deepEqual(
+      [row.q, row.lock, row.food.min, row.food.step, row.food.max],
+      [2, true, 0.5, 0.5, 3],
+    )
+    row.food.min = 1
+  }
+  assert.deepEqual(restorePlan(snapshot(restored)), restored)
+})

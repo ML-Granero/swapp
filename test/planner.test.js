@@ -376,3 +376,22 @@ test('outside foods scale by label servings or grams, never by meal count', () =
   assert.ok(mealTarget(s)[1] > 0) // Protein remains even after calories run out.
   assert.ok(dayTotal(s)[0] > s.goal[0])
 })
+
+test('eggs and every sliced bread balance in half units starting at one half', () => {
+  const choices = foods.filter((f) => ['egg', 'slice'].includes(f.unit))
+  assert.ok(
+    choices.some((f) => f.unit === 'egg') &&
+      choices.some((f) => f.unit === 'slice'),
+  )
+  for (const food of choices) {
+    assert.equal(food.min, 0.5)
+    assert.equal(food.step, 0.5)
+    for (const q of [0.5, 1, 1.5]) {
+      const p = { rows: [{ food, q: 1 }] }
+      const goal = food.values.map((n) => n * q)
+      refresh({ day: false, goal, plates: [p] })
+      assert.equal(p.rows[0].q, q, food.name)
+      assert.deepEqual(total(p), goal)
+    }
+  }
+})

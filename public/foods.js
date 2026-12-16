@@ -58,7 +58,10 @@ foods.push({
   basis: 1,
   aliases: 'masa tarta',
 })
+const halfUnits = new Set(['egg', 'slice'])
 export function portion(f, q) {
+  if (q === 0.5 && halfUnits.has(f.unit)) return '½ ' + unitName(f.unit)
+
   if (f.unit === 'eighth')
     return (
       (['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞', '1'][q] ??
@@ -115,9 +118,17 @@ export function search(group = -1, family = '', query = '') {
   if (exact > 0) matches.unshift(...matches.splice(exact, 1))
   return matches
 }
+export const catalogVersion = 3
 export function migrate(p) {
-  if (p.catalogVersion === 2) return
-  p.catalogVersion = 2
+  if (p.catalogVersion === catalogVersion) return
+  const previous = p.catalogVersion
+  p.catalogVersion = catalogVersion
+  for (const { food } of [...p.rows, ...(p.original || [])]) {
+    if (!halfUnits.has(food?.unit)) continue
+    if (food.min === 1) food.min = 0.5
+    food.step = 0.5
+  }
+  if (previous === 2) return
   const rows = p.rows.filter(
     (r) => r.food && foods.some((f) => f.name === r.food.name),
   )

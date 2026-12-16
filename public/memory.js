@@ -1,10 +1,11 @@
-import { foods, groups } from './foods.js'
+import { foods, groups, catalogVersion, migrate } from './foods.js'
 
 export const memoryKey = 'swapp-last-plan-v1'
 
 // Persist a single reusable plan, never the day's intake or a swap history.
 export function snapshot({ day, goal, index, plates }) {
   return JSON.stringify({
+    catalogVersion,
     day,
     goal,
     index,
@@ -27,7 +28,13 @@ export function snapshot({ day, goal, index, plates }) {
 // Resolve names against the local catalog. Never render stored descriptions.
 export function restorePlan(raw) {
   try {
-    const { day, goal, index, plates } = JSON.parse(raw)
+    const {
+      day,
+      goal,
+      index,
+      plates,
+      catalogVersion: version,
+    } = JSON.parse(raw)
     if (
       typeof day !== 'boolean' ||
       !Array.isArray(goal) ||
@@ -80,12 +87,13 @@ export function restorePlan(raw) {
         id,
         weight,
         logged: false,
-        catalogVersion: 2,
+        catalogVersion: version ?? 2,
         rows: buckets.flatMap((items, group) =>
           items.length ? items : [{ group, food: null, q: 0, lock: false }],
         ),
       }
     })
+    restored.forEach(migrate)
     return { day, goal, index, plates: restored, extras: [] }
   } catch {
     return null

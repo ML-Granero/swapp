@@ -22,7 +22,14 @@ import {
   openRecipes,
 } from './recipes.js'
 import { calculator } from './calculator.js'
-import { foods, groups, portion, search, migrate } from './foods.js'
+import {
+  foods,
+  groups,
+  portion,
+  search,
+  migrate,
+  catalogVersion,
+} from './foods.js'
 import {
   meals,
   labelValues,
@@ -361,7 +368,7 @@ function begin(example = false, confirmed = false) {
   const plates = selected.map((id) => ({
     ...((example ? null : session?.plates.find((plate) => plate.id === id)) ?? {
       id,
-      catalogVersion: 2,
+      catalogVersion,
       logged: false,
       rows: groups.map((_, g) => row(g)),
     }),
