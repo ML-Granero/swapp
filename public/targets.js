@@ -5,6 +5,10 @@ export function exampleGoal(day) {
   return (day ? daily : meal).slice()
 }
 
+export function canChooseMeal({ day, selected, editing }, id) {
+  return !editing && (!day || selected.length > 2 || !selected.includes(id))
+}
+
 export function targetCheck({ day, selected, goal }) {
   if (day && selected.length < 2) return { error: 'oneMeal' }
   if (

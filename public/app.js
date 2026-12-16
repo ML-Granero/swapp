@@ -1,4 +1,9 @@
-import { exampleGoal, switchScope, targetCheck } from './targets.js'
+import {
+  canChooseMeal,
+  exampleGoal,
+  switchScope,
+  targetCheck,
+} from './targets.js'
 import { mealGuide } from './meal-guide.js'
 import {
   tr,
@@ -188,8 +193,8 @@ function setup(edit = false) {
 function drawSetup() {
   let { editing, day, goal, selected } = draft
   main.innerHTML = `<div class="line heading"><div><h1>${editing ? tr('Edit targets') : tr('Plan your meals')}</h1><p>${tr('Choose your meals and set your nutrition targets.')}</p></div>${editing ? btn('cancel', tr('Cancel'), 'outline') : btn('example', icon('spark') + tr(' Try an example'), 'text')}</div>
- <div class="layout"><section class="setup"><div class="line"><h2>${day ? tr('Which meals are you planning?') : tr('Choose one meal')}</h2><span class="badge">${selected.length}${isSpanish() && selected.length === 1 ? ' elegida' : tr(' selected')}</span></div>
- <div class="choices">${meals.map((m, i) => btn('choose ' + i, `${img(art[i])}<b>${tr(m)}</b><span>${selected.includes(i) ? '✓' : ''}</span>`, 'choice c' + i + (selected.includes(i) ? ' checked' : ''), '', `aria-pressed="${selected.includes(i)}" ${editing ? 'disabled' : ''}`)).join('')}</div>
+ <div class="layout"><section class="setup"><div class="line"><h2>${day ? tr('Choose 2 to 4 meals') : tr('Choose one meal')}</h2><span class="badge">${selected.length}${isSpanish() && selected.length === 1 ? ' elegida' : tr(' selected')}</span></div>
+ <div class="choices">${meals.map((m, i) => btn('choose ' + i, `${img(art[i])}<b>${tr(m)}</b><span>${selected.includes(i) ? '✓' : ''}</span>`, 'choice c' + i + (selected.includes(i) ? ' checked' : ''), '', `aria-pressed="${selected.includes(i)}" ${!canChooseMeal(draft, i) ? 'disabled' : ''}`)).join('')}</div>
  <div class="line targets"><h2>${tr('Nutrition targets')}</h2><div class="switch">${[tr('Whole day'), tr('Per meal')].map((x, i) => btn('scope ' + i, x, day === !i ? 'on' : '', '', editing ? 'disabled' : '')).join('')}</div></div>
  <div class="fields">${names.map((x, i) => `<label>${tr(x)}<span><input id="n${i}" type="number" min="0" step="any" value="${Number.isFinite(goal[i]) ? goal[i] : ''}" aria-label="${tr(x)}">${units[i]}</span></label>`).join('')}</div>
  <div id="notice" aria-live="polite"></div>
@@ -243,9 +248,6 @@ function drawSplit() {
     `<div class="outsideActions">${outsideButton(draft)}${draft.extras.length ? '<small>' + kcal(outsideTotal(draft.extras)[0]) + (day ? tr(' already consumed') : tr(' separate from this meal')) + '</small>' : ''}</div>`,
   )
   const errors = {
-    oneMeal: tr(
-      'Whole day requires at least two meals. Select another meal or switch to Per meal and adjust calories and macros for one plate.',
-    ),
     selection: tr('Check the meals you selected.'),
     values: tr(
       'Enter positive calories and at least one macro. Check all four fields.',
@@ -271,11 +273,14 @@ function drawSplit() {
         kcal(check.energy) +
         tr('. Matching all four values may be difficult.'),
     )
-  $('#notice').innerHTML = check.error
-    ? `<p class="error">${errors[check.error]}</p>`
-    : warnings.length
-      ? `<div class="warn">${warnings.join(' ')}<label class="targetReview"><input id="reviewTargets" type="checkbox">${day ? tr('I checked my daily calories and macros.') : tr('I checked the calories and macros for this meal.')}</label></div>`
-      : ''
+  $('#notice').innerHTML =
+    check.error === 'oneMeal'
+      ? ''
+      : check.error
+        ? `<p class="error">${errors[check.error]}</p>`
+        : warnings.length
+          ? `<div class="warn">${warnings.join(' ')}<label class="targetReview"><input id="reviewTargets" type="checkbox">${day ? tr('I checked my daily calories and macros.') : tr('I checked the calories and macros for this meal.')}</label></div>`
+          : ''
   const review = $('#reviewTargets')
   const update = () => {
     $('[data-a="begin"]').disabled =
@@ -962,11 +967,10 @@ function act(action) {
     case 'example':
       return begin(true)
     case 'choose':
+      if (!canChooseMeal(draft, i)) return
       if (!draft.day) draft.selected = [i]
       else if (!draft.selected.includes(i)) draft.selected.push(i)
-      else if (draft.selected.length > 1)
-        draft.selected = draft.selected.filter((k) => k !== i)
-      else return notify(tr('Choose at least one meal'))
+      else draft.selected = draft.selected.filter((k) => k !== i)
       draft.selected.sort()
       normalize()
       return drawSetup()

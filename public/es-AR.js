@@ -1,6 +1,4 @@
 export default {
-  'Whole day requires at least two meals. Select another meal or switch to Per meal and adjust calories and macros for one plate.':
-    'Para planificar el día completo, elegí al menos dos comidas. Sumá otra o pasá a «Por comida» y ajustá las calorías y los macros para un solo plato.',
   'Check the meals you selected.': 'Revisá las comidas que elegiste.',
   'Use calories and macros for this meal only. Adjust the example values to fit your portion.':
     'Ingresá las calorías y los macros de esta comida. Ajustá los valores de ejemplo a tu porción.',
@@ -64,7 +62,7 @@ export default {
   'Plan your meals': 'Planificá tus comidas',
   Cancel: 'Cancelar',
   ' Try an example': ' Probá un ejemplo',
-  'Which meals are you planning?': '¿Qué comidas vas a preparar?',
+  'Choose 2 to 4 meals': 'Elegí de 2 a 4 comidas',
   'Choose one meal': 'Elegí una comida',
   'Whole day': 'Día completo',
   'Per meal': 'Por comida',
@@ -283,7 +281,6 @@ export default {
   'Logged meals and current selections':
     'Comidas registradas y selección actual',
   'Remaining meal targets': 'Objetivos pendientes',
-  'Choose at least one meal': 'Elegí al menos una comida',
   'Start over?': '¿Volver a empezar?',
   ' It also deletes the last plan saved in this browser.':
     ' También se borrará el último plan guardado en este navegador.',

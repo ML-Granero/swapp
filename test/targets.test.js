@@ -1,6 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { exampleGoal, targetCheck, switchScope } from '../public/targets.js'
+import {
+  canChooseMeal,
+  exampleGoal,
+  targetCheck,
+  switchScope,
+} from '../public/targets.js'
 const check = (day, selected, goal = exampleGoal(day)) =>
   targetCheck({ day, selected, goal })
 test('whole day needs two to four distinct meals and per meal needs exactly one', () => {
@@ -59,4 +64,15 @@ test('switching scope keeps the selected plate and preserves separate drafts', (
   assert.equal(targetCheck(draft).error, 'oneMeal')
   switchScope(draft, false)
   assert.equal(draft.goal[0], 510)
+})
+
+test('daily selection protects the final pair and allows a replacement after adding a third', () => {
+  const draft = { day: true, selected: [1, 3] }
+  assert.equal(canChooseMeal(draft, 1), false)
+  assert.equal(canChooseMeal(draft, 3), false)
+  assert.equal(canChooseMeal(draft, 2), true)
+  draft.selected.push(2)
+  assert.equal(canChooseMeal(draft, 3), true)
+  assert.equal(canChooseMeal({ day: false, selected: [1] }, 3), true)
+  assert.equal(canChooseMeal({ ...draft, editing: true }, 0), false)
 })
