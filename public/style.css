@@ -1703,3 +1703,20 @@ td:first-child {
   flex-shrink: 0;
   margin: 0;
 }
+.planTitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.planTitle button {
+  font-size: 14px;
+  padding: 6px 10px;
+}
+@media (max-width: 680px) {
+  .planTitle {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+}

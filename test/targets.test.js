@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   canChooseMeal,
+  selectedIndex,
   exampleGoal,
   targetCheck,
   switchScope,
@@ -74,5 +75,19 @@ test('daily selection protects the final pair and allows a replacement after add
   draft.selected.push(2)
   assert.equal(canChooseMeal(draft, 3), true)
   assert.equal(canChooseMeal({ day: false, selected: [1] }, 3), true)
-  assert.equal(canChooseMeal({ ...draft, editing: true }, 0), false)
+  assert.equal(canChooseMeal({ ...draft, editing: true }, 0), true)
+})
+
+test('editing keeps the active meal by ID or falls back to the first remaining meal', () => {
+  assert.equal(selectedIndex([1, 3], 3), 1)
+  assert.equal(selectedIndex([0, 1, 2, 3], 1), 1)
+  assert.equal(selectedIndex([2], 3), 0)
+  assert.equal(
+    canChooseMeal({ day: true, selected: [0, 2], editing: true }, 0),
+    false,
+  )
+  assert.equal(
+    canChooseMeal({ day: false, selected: [0], editing: true }, 1),
+    true,
+  )
 })

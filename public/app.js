@@ -1,5 +1,6 @@
 import {
   canChooseMeal,
+  selectedIndex,
   exampleGoal,
   switchScope,
   targetCheck,
@@ -179,6 +180,7 @@ const row = (group) => ({ group, food: null, lock: false, q: 0 })
 function setup(edit = false) {
   draft = {
     editing: edit,
+    lastMeal: session?.plates[session.index]?.id,
     remember: remembered,
     extras: structuredClone(session?.extras ?? []),
     day: session?.day ?? true,
@@ -187,19 +189,21 @@ function setup(edit = false) {
     selected: session?.plates.map((p) => p.id) ?? [0, 1, 2, 3],
     weights: defaults.slice(),
   }
-  session?.plates.forEach((p) => (draft.weights[p.id] = p.weight))
+  if (session?.day)
+    session.plates.forEach((p) => (draft.weights[p.id] = p.weight))
+  if (edit) window.scrollTo(0, 0)
   drawSetup()
 }
 function drawSetup() {
   let { editing, day, goal, selected } = draft
-  main.innerHTML = `<div class="line heading"><div><h1>${editing ? tr('Edit targets') : tr('Plan your meals')}</h1><p>${tr('Choose your meals and set your nutrition targets.')}</p></div>${editing ? btn('cancel', tr('Cancel'), 'outline') : btn('example', icon('spark') + tr(' Try an example'), 'text')}</div>
+  main.innerHTML = `<div class="line heading"><div><h1>${editing ? tr('Edit plan') : tr('Plan your meals')}</h1><p>${tr('Choose your meals and set your nutrition targets.')}</p></div>${editing ? btn('cancel', tr('Cancel'), 'outline') : btn('example', icon('spark') + tr(' Try an example'), 'text')}</div>
  <div class="layout"><section class="setup"><div class="line"><h2>${day ? tr('Choose 2 to 4 meals') : tr('Choose one meal')}</h2><span class="badge">${selected.length}${isSpanish() && selected.length === 1 ? ' elegida' : tr(' selected')}</span></div>
  <div class="choices">${meals.map((m, i) => btn('choose ' + i, `${img(art[i])}<b>${tr(m)}</b><span>${selected.includes(i) ? '✓' : ''}</span>`, 'choice c' + i + (selected.includes(i) ? ' checked' : ''), '', `aria-pressed="${selected.includes(i)}" ${!canChooseMeal(draft, i) ? 'disabled' : ''}`)).join('')}</div>
- <div class="line targets"><h2>${tr('Nutrition targets')}</h2><div class="switch">${[tr('Whole day'), tr('Per meal')].map((x, i) => btn('scope ' + i, x, day === !i ? 'on' : '', '', editing ? 'disabled' : '')).join('')}</div></div>
+ <div class="line targets"><h2>${tr('Nutrition targets')}</h2><div class="switch">${[tr('Whole day'), tr('Per meal')].map((x, i) => btn('scope ' + i, x, day === !i ? 'on' : '', '', `aria-pressed="${day === !i}"`)).join('')}</div></div>
  <div class="fields">${names.map((x, i) => `<label>${tr(x)}<span><input id="n${i}" type="number" min="0" step="any" value="${Number.isFinite(goal[i]) ? goal[i] : ''}" aria-label="${tr(x)}">${units[i]}</span></label>`).join('')}</div>
  <div id="notice" aria-live="polite"></div>
  <div class="rememberPlan"><label><input id="remember" type="checkbox" autocomplete="off" ${draft.remember ? 'checked' : ''}>${tr(' Remember my plans on this device')}</label>
- <small>${tr('Save only the latest goals, meal split, ingredients and portions in this browser. Anyone using this profile can see them. Uncheck to erase the saved copy.')}</small></div><div class="line bottom"><p class="small">${editing ? tr('Start over to change meal selection.') : tr('Example values. Enter your own goals.')}</p>${btn('begin', (editing ? tr('Save changes') : tr('Save and plan')) + icon('arrow'), 'primary')}</div></section>
+ <small>${tr('Save only the latest goals, meal split, ingredients and portions in this browser. Anyone using this profile can see them. Uncheck to erase the saved copy.')}</small></div><div class="line bottom"><p class="small">${editing ? tr('You can change the meals, planning mode and targets.') : tr('Example values. Enter your own goals.')}</p>${btn('begin', (editing ? tr('Save changes') : tr('Save and plan')) + icon('arrow'), 'primary')}</div></section>
  <section class="summary"><div class="line"><h2>${day ? tr('Starting split') : tr('Meal target')}</h2>${btn('guide', icon('help'), 'square', tr('How meal targets work'))}</div>
  <p>${day ? tr('Adjust each share of your daily calories.') : tr('Use calories and macros for this meal only. Adjust the example values to fit your portion.')}</p>
  <div id="split"></div>
@@ -323,7 +327,7 @@ function normalize() {
   draft.weights[ids.at(-1)] +=
     100 - ids.reduce((s, i) => s + draft.weights[i], 0)
 }
-function begin(example = false) {
+function begin(example = false, confirmed = false) {
   if (example) {
     const { extras, remember } = draft
     draft = {
@@ -342,6 +346,18 @@ function begin(example = false) {
     ((check.high || check.mismatch) && !$('#reviewTargets')?.checked)
   )
     return
+  if (editing && !confirmed) {
+    const removed = session.plates.filter(
+      (p) =>
+        !selected.includes(p.id) &&
+        (p.logged || active(p).length || p.original),
+    )
+    if (removed.length)
+      return modal(
+        tr('Remove meals?'),
+        `<p>${tr('Saving will remove the ingredients and logs for these meals.')}</p><p><b>${removed.map((p) => tr(meals[p.id])).join(', ')}</b></p><div class="line">${btn('close', tr('Cancel'), 'outline')}${btn('confirmMeals', tr('Remove and save'), 'primary')}</div>`,
+      )
+  }
   const plates = selected.map((id) => ({
     ...((example ? null : session?.plates.find((plate) => plate.id === id)) ?? {
       id,
@@ -357,7 +373,7 @@ function begin(example = false) {
     goal,
     plates,
     extras: draft.extras,
-    index: editing ? session.index : example ? 1 : 0,
+    index: editing ? selectedIndex(selected, current().id) : example ? 1 : 0,
   }
   if (example)
     for (const name of [
@@ -571,7 +587,7 @@ function draw() {
           tr('Lock meal to rank swaps'),
           active(p).length ? '' : 'disabled',
         )
-  main.innerHTML = `<div class="line heading"><div><h1>${swapping ? tr('Swap') : p.logged ? tr('Review') : tr('Build')} ${tr(meals[p.id]).toLowerCase()}</h1><p>${p.logged ? tr('Logged') : tr('On plate')} · ${metrics(t)}</p></div><div class="switch mealTabs">${plates.map((m, i) => btn('meal ' + i, (m.logged ? '✓ ' : '') + tr(meals[m.id]), i === index ? 'active' : '')).join('')}</div></div>
+  main.innerHTML = `<div class="line heading"><div><div class="planTitle">${btn('edit', '← ' + tr('Back to setup'), 'outline')}<h1>${swapping ? tr('Swap') : p.logged ? tr('Review') : tr('Build')} ${tr(meals[p.id]).toLowerCase()}</h1></div><p>${p.logged ? tr('Logged') : tr('On plate')} · ${metrics(t)}</p></div><div class="switch mealTabs">${plates.map((m, i) => btn('meal ' + i, (m.logged ? '✓ ' : '') + tr(meals[m.id]), i === index ? 'active' : '')).join('')}</div></div>
  <div class="layout"><section class="picker"><div class="line"><h2>${swapping ? tr('Ranked swaps') : tr('Ingredients')}</h2>${controls}<select id="jump"  aria-label="${tr('Jump to category')}"><option value="">${tr('Jump to…')}</option>${groups.map((name, g) => (swapping && !active(p).some((r) => r.group === g) ? '' : '<option value="' + g + '">' + foodText(name) + '</option>')).join('')}</select><details class="tools"><summary>${icon('sliders')}${tr('Plate tools')}</summary><div class="toolList">${btn('facts', tr('Nutrition by ingredient'), '', '', active(p).length ? '' : 'disabled')}${swapping ? '' : btn('edit', tr('Edit targets'))}</div></details></div>
  ${swapping ? `<div class="swapGuide">${tr('Move right for the closest swap first. Ranked by protein, then carbs, then fat.')}</div>` : ''}
  <div class="columns"><span>${tr('Category')}</span><span>${tr('On your plate')}</span><span>${swapping ? tr('Rank') : tr('Lock')}</span></div>
@@ -972,7 +988,7 @@ function act(action) {
       else if (!draft.selected.includes(i)) draft.selected.push(i)
       else draft.selected = draft.selected.filter((k) => k !== i)
       draft.selected.sort()
-      normalize()
+      if (draft.day) normalize()
       return drawSetup()
     case 'scope':
       if (draft.day === !i) return
@@ -988,6 +1004,9 @@ function act(action) {
       percentages().forEach((v, j) => (draft.weights[draft.selected[j]] = v))
       dialog.close()
       return drawSplit()
+    case 'confirmMeals':
+      dialog.close()
+      return begin(false, true)
     case 'begin':
       return begin()
     case 'reset':

@@ -4,6 +4,7 @@
 
 ### Major bug fixes
 
+- **Plan editing** — The planner required a reset to change meals or planning mode. Back to setup now lets users edit the plan and keeps the ingredients in retained meals.
 - **Meal targets** — The planner could assign a full day’s calories and macros to one plate. Whole-day plans now require at least two meals. Switching to Per meal keeps the selected meal and uses separate targets.
 
 ## December 15, 2026

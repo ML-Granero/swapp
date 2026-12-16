@@ -5,8 +5,8 @@ export function exampleGoal(day) {
   return (day ? daily : meal).slice()
 }
 
-export function canChooseMeal({ day, selected, editing }, id) {
-  return !editing && (!day || selected.length > 2 || !selected.includes(id))
+export function canChooseMeal({ day, selected }, id) {
+  return !day || selected.length > 2 || !selected.includes(id)
 }
 
 export function targetCheck({ day, selected, goal }) {
@@ -56,4 +56,8 @@ export function switchScope(draft, day) {
     ]
     draft.weights = [100, 100, 100, 100]
   }
+}
+
+export function selectedIndex(selected, previousId) {
+  return Math.max(0, selected.indexOf(previousId))
 }

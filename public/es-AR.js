@@ -66,8 +66,14 @@ export default {
   'Choose one meal': 'Elegí una comida',
   'Whole day': 'Día completo',
   'Per meal': 'Por comida',
-  'Start over to change meal selection.':
-    'Volvé a empezar para cambiar las comidas.',
+  'Back to setup': 'Volver al inicio',
+  'Edit plan': 'Editar plan',
+  'You can change the meals, planning mode and targets.':
+    'Podés cambiar las comidas, el modo y los objetivos.',
+  'Remove meals?': '¿Quitar comidas?',
+  'Saving will remove the ingredients and logs for these meals.':
+    'Al guardar se borrarán los ingredientes y registros de estas comidas.',
+  'Remove and save': 'Quitar y guardar',
   'Example values. Enter your own goals.':
     'Valores de ejemplo. Ingresá tus objetivos.',
   'Save changes': 'Guardar cambios',

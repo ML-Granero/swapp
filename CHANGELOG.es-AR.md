@@ -4,6 +4,7 @@
 
 ### Correcciones importantes
 
+- **Edición del plan** — El planificador obligaba a empezar de nuevo para cambiar las comidas o el modo. Ahora «Volver al inicio» permite editar el plan y conserva los ingredientes de las comidas que siguen seleccionadas.
 - **Objetivos por comida** — El planificador podía asignar las calorías y los macros de todo el día a un solo plato. Ahora exige al menos dos comidas para el día completo. Al pasar a «Por comida», conserva la comida elegida y usa objetivos independientes.
 
 ## December 15, 2026
