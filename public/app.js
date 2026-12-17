@@ -29,6 +29,7 @@ import {
   search,
   migrate,
   catalogVersion,
+  tacoUrl,
 } from './foods.js'
 import {
   meals,
@@ -653,7 +654,7 @@ function library(i, back = false, add = false) {
  <input placeholder="${tr('Search ingredients or cuts')}" id="query" type="search" aria-label="${tr('Search ingredients')}">
  <div class="filters">${r ? '' : `<select aria-label="${tr('Category')}" id="category"><option value="-1">${tr('All categories')}</option>` + groups.map((g, k) => '<option value="' + k + '">' + foodText(g) + ' (' + search(k).length + ')</option>').join('') + '</select>'}
  <select aria-label="${tr('Subgroup')}" id="family"></select></div>
- <small id="count"></small><div id="results"></div><small>${tr('USDA SR Legacy · Pie dough uses example values')}</small>`,
+ <small id="count"></small><div id="results"></div><small>${tr('USDA SR Legacy · Hake: UNICAMP TACO · Pie dough uses example values')}</small>`,
   )
   $('#query').value = query
   if (!r) {
@@ -731,7 +732,7 @@ function detail(i, info = false) {
  <label>${tr('Maximum ')}<input required id="max" type="number" min="${f.step}" max="${f.unit === 'g' || f.unit === 'ml' ? 1000 : f.unit === 'eighth' ? 8 : 12}" step="${f.step}" value="${f.max}"></label></details>`
      : ''
  }
- <p class="small">${f.source ? 'FatSecret' : f.fdc ? '<a href="https://fdc.nal.usda.gov/food-details/' + f.fdc + '/nutrients" target="_blank" rel="noopener">USDA FoodData Central · ' + f.fdc + ' ↗</a>' : tr('Example values')}</p><p id="nutrition"></p><div id="provider"></div><p id="lockNotice" role="status" hidden></p>
+ <p class="small">${f.source ? 'FatSecret' : f.taco ? `<a href="${tacoUrl}" target="_blank" rel="noopener">UNICAMP · TACO ${f.taco} ↗</a>` : f.fdc ? '<a href="https://fdc.nal.usda.gov/food-details/' + f.fdc + '/nutrients" target="_blank" rel="noopener">USDA FoodData Central · ' + f.fdc + ' ↗</a>' : tr('Example values')}</p><p id="nutrition"></p><div id="provider"></div><p id="lockNotice" role="status" hidden></p>
  ${r && !p.logged && !p.original ? `<div class="line">${btn('auto ' + i, tr('Auto balance'), 'outline')}${btn('saveQty ' + i, icon('lock') + tr(' Save and lock'), 'primary')}</div>` : info ? btn('back', tr('Back to library'), 'outline') : ''}`,
   )
   function preview() {

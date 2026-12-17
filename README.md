@@ -86,7 +86,7 @@ If you choose **Check FatSecret** where available, Swapp sends the ingredient na
 
 The ten rows cover meat, fish and seafood, eggs and dairy, vegetables, fruit, legumes, rice and grains, bread, oils and nuts & seeds. All ten rows fit on a standard desktop. When you add duplicate rows, use **Jump to** or scroll vertically. Trackpad and wheel scrolling never swap ingredients. Click its category name to search or restrict swaps to a subgroup. Select **All subgroups** and pick a new ingredient to remove the filter.
 
-The catalog contains 526 entries from [USDA FoodData Central, SR Legacy](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip) and one illustrative pie dough. Counts include different preparations and cuts. Each USDA entry links to its source. Check the preparation and weighing instructions for each ingredient. Raw and cooked weights can give different results. The serving ranges are editable planning choices. The catalog does not cover every local variety.
+The catalog contains 526 entries from [USDA FoodData Central, SR Legacy](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip), two Argentine hake entries from [UNICAMP TACO, 4th edition, p. 44](https://www.cfn.org.br/wp-content/uploads/2017/03/taco_4_edicao_ampliada_e_revisada.pdf#page=47) (301 baked, 302 raw), and one illustrative pie dough. Counts include different preparations and cuts. Each USDA entry links to its source. Check the preparation and weighing instructions for each ingredient. Raw and cooked weights can give different results. The serving ranges are editable planning choices. The catalog does not cover every local variety.
 
 ### Protein limits when adding meat or seafood
 

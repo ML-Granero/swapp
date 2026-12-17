@@ -58,6 +58,40 @@ foods.push({
   basis: 1,
   aliases: 'masa tarta',
 })
+// UNICAMP TACO, 4th edition, table 1, printed p. 44. Keep existing indices stable.
+export const tacoUrl =
+  'https://www.cfn.org.br/wp-content/uploads/2017/03/taco_4_edicao_ampliada_e_revisada.pdf#page=47'
+for (const [taco, name, note, values] of [
+  [
+    302,
+    'Raw Argentine hake',
+    'Raw fillet, weigh before cooking',
+    [89, 16.6, 0, 2],
+  ],
+  [
+    301,
+    'Baked Argentine hake',
+    'Oven-baked fillet without added oil, weigh after cooking',
+    [122, 26.6, 0, 0.9],
+  ],
+]) {
+  foods.push({
+    group: 1,
+    family: 'Fish',
+    icon: 'fish',
+    name,
+    note,
+    values,
+    min: 50,
+    max: 250,
+    step: 5,
+    unit: 'g',
+    basis: 100,
+    taco,
+    aliases:
+      'merluza común argentina merluccius hubbsi filet filete de merluza hake',
+  })
+}
 const halfUnits = new Set(['egg', 'slice'])
 export function portion(f, q) {
   if (q === 0.5 && halfUnits.has(f.unit)) return '½ ' + unitName(f.unit)

@@ -226,8 +226,8 @@ export default {
   'Search ingredients or cuts': 'Buscá ingredientes o cortes',
   'Search ingredients': 'Buscar ingredientes',
   Subgroup: 'Subgrupo',
-  'USDA SR Legacy · Pie dough uses example values':
-    'USDA SR Legacy · Los valores de la masa de tarta son de ejemplo',
+  'USDA SR Legacy · Hake: UNICAMP TACO · Pie dough uses example values':
+    'USDA SR Legacy · Merluza: UNICAMP TACO · Los valores de la masa de tarta son de ejemplo',
   'All subgroups': 'Todos los subgrupos',
   ' result': ' resultado',
   ' results': ' resultados',

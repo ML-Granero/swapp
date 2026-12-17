@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { foods } from '../public/foods.js'
 import {
+  values,
   allocate,
   refresh,
   defaults,
@@ -133,11 +134,27 @@ test('each family is searchable, with unique names, complete macros and illustra
         new URL('../public/foods/' + f.icon + '.png', import.meta.url),
       ),
     )
-    assert.ok(f.fdc || f.name === 'Pie dough')
+    assert.ok(f.fdc || f.taco || f.name === 'Pie dough')
   }
   assert.ok(search(5, '', 'garbanzos').length)
   assert.ok(search(3, '', 'jalapeno').length)
   assert.ok(search(0, 'Beef').every((i) => foods[i].family === 'Beef'))
+})
+test('Argentine hake is searchable in both languages and uses preparation-specific TACO weights', () => {
+  for (const term of ['filet de merluza', 'hake', 'merluza comun']) {
+    const fish = search(1, 'Fish', term).map((i) => foods[i])
+    assert.deepEqual(
+      fish.map((f) => f.taco),
+      [302, 301],
+    )
+    assert.deepEqual(
+      fish.map((food) => values({ food, q: 100 })),
+      [
+        [89, 16.6, 0, 2],
+        [122, 26.6, 0, 0.9],
+      ],
+    )
+  }
 })
 test('old sessions retain fixed quantities and split the former protein group', () => {
   const p = {

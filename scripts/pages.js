@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import { foods, groups, portion } from '../public/foods.js'
+import { foods, groups, portion, tacoUrl } from '../public/foods.js'
 import { tr, setLanguage, foodText } from '../public/i18n.js'
 import { values, formatNutrition as fmt } from '../public/planner.js'
 import { mealGuide } from '../public/meal-guide.js'
@@ -70,7 +70,7 @@ for (const es of [0, 1]) {
         return `<details class="family"><summary>${escape(foodText(name))} <span>${rows.length}</span></summary><table><thead><tr>${['Ingredient', 'kcal', 'Protein (g)', 'Carbs (g)', 'Fat (g)'].map((key) => '<th>' + tr(key) + '</th>').join('')}</tr></thead><tbody>${rows
           .map((food) => {
             const q = food.basis
-            return `<tr><th scope="row">${escape(foodText(food.name))} · ${portion(food, q)}<small>${escape(foodText(food.note))}</small></th>${values(
+            return `<tr><th scope="row">${escape(foodText(food.name))} · ${portion(food, q)}<small>${escape(foodText(food.note))}${food.taco ? ` · <a href="${tacoUrl}" target="_blank" rel="noopener">TACO ${food.taco} ↗</a>` : ''}</small></th>${values(
               { food, q },
             )
               .map((n) => '<td>' + escape(fmt(n)) + '</td>')
@@ -80,7 +80,7 @@ for (const es of [0, 1]) {
       })
       .join(
         '\n',
-      )}<p class="small">${tr('USDA SR Legacy · Pie dough uses example values')}</p>`
+      )}<p class="small">${tr('USDA SR Legacy · Hake: UNICAMP TACO · Pie dough uses example values')}</p>`
   }
   for (const [i, route] of routes.entries()) {
     const url = site + '/' + route[es]
