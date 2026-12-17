@@ -14,7 +14,8 @@ import {
   setLanguage,
   unitName,
 } from './i18n.js'
-import { memoryKey, snapshot, restorePlan } from './memory.js'
+import { basicLookup, stripNutrition } from './basic.js'
+import { memoryKey as localKey, snapshot, restorePlan } from './memory.js'
 import {
   recipeButton,
   recipeReady,
@@ -30,6 +31,7 @@ import {
   migrate,
   catalogVersion,
   tacoUrl,
+  useBasicCatalog,
 } from './foods.js'
 import {
   meals,
@@ -71,7 +73,34 @@ const metrics = (v) =>
         fmt(n) + ' ' + units[i] + (i ? ' ' + tr(names[i]).toLowerCase() : ''),
     )
     .join(' · ')
-const key = 'swapp-1'
+const mode = new URLSearchParams(location.search).get('source')
+const status = await fetch('/api/status', {
+  cache: 'no-store',
+  signal: AbortSignal.timeout(5000),
+})
+  .then((r) => r.json())
+  .catch(() => null)
+const basic =
+  mode !== 'local' &&
+  status?.configured === true &&
+  Array.isArray(status.supported)
+const suffix = basic ? '-basic' : ''
+const key = 'swapp-1' + suffix
+const memoryKey = localKey + suffix
+const ensure = basicLookup()
+if (basic) {
+  useBasicCatalog(status.supported)
+  // Values exist only in this document. Expire it before the provider's 24-hour limit.
+  const expires = Date.now() + 23 * 3600000
+  setTimeout(() => location.reload(), 23 * 3600000)
+  window.addEventListener('pageshow', () => {
+    if (Date.now() >= expires) location.reload()
+  })
+  const badge =
+    '<a href="https://platform.fatsecret.com" target="_blank" rel="noopener">Powered by fatsecret Platform API</a>'
+  $('.footerLinks').innerHTML = badge + ' · ' + $('.footerLinks').innerHTML
+}
+
 let session = null,
   draft,
   tab = 'meal',
@@ -136,11 +165,8 @@ window.addEventListener('storage', (e) => {
   else if (e.key === memoryKey && remembered) savedPlan = e.newValue
 })
 function save() {
-  const live = session?.plates.some((p) =>
-    [...p.rows, ...(p.original || [])].some((r) => r.food?.source),
-  )
   if (remembered) {
-    if (!session || live) forget()
+    if (!session) forget()
     else
       try {
         const next = snapshot(session)
@@ -161,10 +187,13 @@ function save() {
   }
   storageNote()
   try {
-    if (session && !live)
+    if (session)
       sessionStorage.setItem(
         key,
-        JSON.stringify({ ...session, remembered, savedDay: today() }),
+        JSON.stringify(
+          { ...session, remembered, savedDay: today() },
+          basic ? stripNutrition : undefined,
+        ),
       )
     else sessionStorage.removeItem(key)
   } catch {
@@ -389,13 +418,7 @@ function begin(example = false, confirmed = false) {
     index: editing ? selectedIndex(selected, current().id) : example ? 1 : 0,
   }
   if (example)
-    for (const name of [
-      'Chicken',
-      'Tomato',
-      'Blueberries',
-      'Rice',
-      'Olive oil',
-    ]) {
+    for (const name of exampleFoods) {
       const i = foods.findIndex((f) => f.name === name)
       pick(current().rows[foods[i].group], i)
     }
@@ -445,7 +468,9 @@ function blocked(food, r, q = food.min) {
 function choices(original) {
   return rankedSwaps(
     original,
-    search(original.group, original.family).map((k) => foods[k]),
+    search(original.group, original.family)
+      .map((k) => foods[k])
+      .filter((f) => f.values),
   )
 }
 function swapReel(r, i, p) {
@@ -654,7 +679,7 @@ function library(i, back = false, add = false) {
  <input placeholder="${tr('Search ingredients or cuts')}" id="query" type="search" aria-label="${tr('Search ingredients')}">
  <div class="filters">${r ? '' : `<select aria-label="${tr('Category')}" id="category"><option value="-1">${tr('All categories')}</option>` + groups.map((g, k) => '<option value="' + k + '">' + foodText(g) + ' (' + search(k).length + ')</option>').join('') + '</select>'}
  <select aria-label="${tr('Subgroup')}" id="family"></select></div>
- <small id="count"></small><div id="results"></div><small>${tr('USDA SR Legacy · Hake: UNICAMP TACO · Pie dough uses example values')}</small>`,
+ <small id="count"></small><div id="results"></div><small>${basic ? tr('FatSecret Basic · US foods. Availability checked on selection.') : tr('USDA SR Legacy · Hake: UNICAMP TACO · Pie dough uses example values')}</small>`,
   )
   $('#query').value = query
   if (!r) {
@@ -706,7 +731,7 @@ function results() {
             ' · ' +
             foodText(f.note) +
             '</small></span><small class="amount">' +
-            kcal(values({ food: f }, f.min)[0]) +
+            (f.values ? kcal(values({ food: f }, f.min)[0]) : 'FatSecret') +
             '<br>' +
             portion(f, f.min) +
             '</small>',
@@ -732,7 +757,7 @@ function detail(i, info = false) {
  <label>${tr('Maximum ')}<input required id="max" type="number" min="${f.step}" max="${f.unit === 'g' || f.unit === 'ml' ? 1000 : f.unit === 'eighth' ? 8 : 12}" step="${f.step}" value="${f.max}"></label></details>`
      : ''
  }
- <p class="small">${f.source ? 'FatSecret' : f.taco ? `<a href="${tacoUrl}" target="_blank" rel="noopener">UNICAMP · TACO ${f.taco} ↗</a>` : f.fdc ? '<a href="https://fdc.nal.usda.gov/food-details/' + f.fdc + '/nutrients" target="_blank" rel="noopener">USDA FoodData Central · ' + f.fdc + ' ↗</a>' : tr('Example values')}</p><p id="nutrition"></p><div id="provider"></div><p id="lockNotice" role="status" hidden></p>
+ <p class="small">${f.source ? '<a href="https://platform.fatsecret.com" target="_blank" rel="noopener">Powered by fatsecret Platform API</a>' : f.taco ? `<a href="${tacoUrl}" target="_blank" rel="noopener">UNICAMP · TACO ${f.taco} ↗</a>` : f.fdc ? '<a href="https://fdc.nal.usda.gov/food-details/' + f.fdc + '/nutrients" target="_blank" rel="noopener">USDA FoodData Central · ' + f.fdc + ' ↗</a>' : tr('Example values')}</p><p id="nutrition"></p><div id="provider"></div><p id="lockNotice" role="status" hidden></p>
  ${r && !p.logged && !p.original ? `<div class="line">${btn('auto ' + i, tr('Auto balance'), 'outline')}${btn('saveQty ' + i, icon('lock') + tr(' Save and lock'), 'primary')}</div>` : info ? btn('back', tr('Back to library'), 'outline') : ''}`,
   )
   function preview() {
@@ -766,75 +791,6 @@ function detail(i, info = false) {
   preview()
   if ($('#qty'))
     for (const id of ['#qty', '#min', '#max']) $(id).oninput = preview
-  if (
-    r &&
-    !p.logged &&
-    !p.original &&
-    f.unit === 'g' &&
-    providerAvailable &&
-    [
-      'Chicken',
-      'Tomato',
-      'Lettuce',
-      'Carrot',
-      'Banana',
-      'Apple',
-      'Blueberries',
-      'Avocado',
-      'Black beans',
-      'Rice',
-      'Spaghetti',
-      'Oats',
-      'Tofu',
-      'Shrimp',
-      'Salmon',
-    ].includes(f.name)
-  ) {
-    $('#provider').innerHTML =
-      btn('lookup ' + i, tr('Check FatSecret'), 'outline') +
-      ' <a href="https://platform.fatsecret.com" target="_blank" rel="noopener">Powered by fatsecret Platform API</a>'
-  }
-}
-let providerAvailable = false
-fetch('/api/status')
-  .then((r) => r.json())
-  .then((data) => (providerAvailable = data.configured))
-  .catch(() => {})
-async function lookup(i) {
-  const box = $('#provider'),
-    r = current().rows[i]
-  box.textContent = tr('Checking the ingredient…')
-  try {
-    const res = await fetch(
-      '/api/ingredient?name=' + encodeURIComponent(r.food.name),
-    )
-    if (!res.ok) throw Error()
-    const data = await res.json()
-    if (!box.isConnected || !dialog.open) return
-    if (
-      blocked({ ...r.food, values: data.values }, r, r.lock ? r.q : r.food.min)
-    ) {
-      box.textContent = tr('Previous values retained.')
-      return
-    }
-    r.food = {
-      ...r.food,
-      values: data.values,
-      source: data.id,
-      note:
-        foods.find((f) => f.name === r.food.name).note +
-        ' · FatSecret ' +
-        data.id,
-    }
-    dialog.close()
-    draw()
-    detail(i)
-    notify(tr('Live values applied. This plan will clear on reload.'))
-  } catch {
-    box.textContent = tr(
-      'No verified match available. Keeping your current values.',
-    )
-  }
 }
 function setQty(i, lock) {
   const r = current().rows[i],
@@ -968,6 +924,74 @@ function overview() {
  <h3>${tr('Remaining meal targets')}</h3>${plates.map((p, i) => (p.logged ? '' : `<p><b>${tr(meals[p.id])}</b> · ${metrics(targets[i])}</p>`)).join('') || `<p>${tr('All meals logged. Select a meal tab to edit it.')}</p>`}${counters(dayTotal(session), goal)}`,
   )
 }
+const exampleFoods = ['Chicken', 'Tomato', 'Blueberries', 'Rice', 'Olive oil']
+function alternatives(rows) {
+  return rows
+    .filter((r) => r.food)
+    .flatMap((r) => search(r.group, r.family).map((i) => foods[i]))
+}
+let busy = false
+async function dispatch(action) {
+  if (!basic) return act(action)
+  if (busy) return
+  const [a, b, c] = action.split(' ')
+  const list = ['pick', 'select'].includes(a)
+    ? [foods[c]]
+    : ['info', 'calcPick'].includes(a)
+      ? [foods[b]]
+      : a === 'example'
+        ? exampleFoods.map((n) => foods.find((f) => f.name === n))
+        : a === 'lockMeal'
+          ? alternatives(current().rows)
+          : a === 'add' && [0, 1].includes(+b)
+            ? foods.filter((f) => f.group === +b)
+            : []
+  if (!list.length || list.every((f) => f.source)) return act(action)
+  const hash = location.hash,
+    opened = dialog.open,
+    content = dialog.firstElementChild
+  const message = document.createElement('p')
+  message.setAttribute('role', 'status')
+  message.className = 'basicMessage'
+  message.textContent = tr('Checking the ingredient…')
+  document.querySelectorAll('.basicMessage').forEach((el) => el.remove())
+  ;(opened ? dialog : document.body).append(message)
+  busy = true
+  let ok
+  try {
+    ok = await ensure(list)
+  } catch {
+    ok = null
+  } finally {
+    busy = false
+    message.remove()
+  }
+  if (
+    location.hash !== hash ||
+    opened !== dialog.open ||
+    (opened && content !== dialog.firstElementChild)
+  )
+    return
+  if (!ok) {
+    const reason =
+      ok === null
+        ? tr('FatSecret is unavailable. Try again later.')
+        : tr('No verified FatSecret match. Try another ingredient.')
+    if (opened) {
+      message.textContent = reason
+      dialog.append(message)
+      setTimeout(() => message.remove(), 4500)
+    } else
+      notify(
+        a === 'lockMeal' && ok === false
+          ? tr('Only verified FatSecret swaps are shown.')
+          : reason,
+      )
+    if (ok === null || !['lockMeal', 'add'].includes(a)) return
+    if (a === 'add' && !list.some((f) => f.source)) return
+  }
+  act(action)
+}
 function act(action) {
   const [a, b, c] = action.split(' '),
     i = Number(b),
@@ -1060,7 +1084,9 @@ function act(action) {
     case 'add': {
       if ([0, 1].includes(i)) {
         const budget = proteinBudget(session)
-        if (!foods.some((f) => f.group === i && !budget.conflict(f))) {
+        if (
+          !foods.some((f) => f.group === i && f.values && !budget.conflict(f))
+        ) {
           return reject(
             tr('No additional ') +
               foodText(groups[i]).toLowerCase() +
@@ -1183,7 +1209,7 @@ document.addEventListener('click', (e) => {
       menu.open = false
   }
   const b = e.target.closest('button[data-a]')
-  if (b && !b.disabled) act(b.dataset.a)
+  if (b && !b.disabled) dispatch(b.dataset.a)
 })
 document.addEventListener('input', (e) => {
   if (e.target.id === 'query') results()
@@ -1227,7 +1253,7 @@ main.addEventListener(
   { passive: false },
 )
 const calculating = () => location.hash === '#calculator'
-const calc = calculator($('#calculator'), { btn, modal, notify })
+const calc = calculator($('#calculator'), { btn, modal, notify, suffix })
 function route() {
   dialog.close()
   const manual = calculating()
@@ -1259,6 +1285,18 @@ function localizeShell() {
   $('.footerLinks a[title]').title = tr(
     'Open a public GitHub issue. Sign-in required.',
   )
+  if (status?.configured) {
+    let link = $('#dataMode')
+    if (!link) {
+      link = document.createElement('a')
+      link.id = 'dataMode'
+      $('#about').after(link)
+    }
+    link.href = basic ? '?source=local' : '?source=fatsecret'
+    link.textContent = basic
+      ? tr('Use local catalog')
+      : tr('Use FatSecret Basic')
+  }
   $('#about').href = isSpanish() ? '/sobre-swapp' : '/about'
   $('#changelog').href = isSpanish() ? '/changelog-es.html' : '/changelog.html'
   for (const [el, key] of labels) el.textContent = tr(key)
@@ -1271,8 +1309,46 @@ $('#language').onchange = (e) => {
   route()
 }
 localizeShell()
-window.addEventListener('hashchange', route)
-route()
+async function start() {
+  if (basic) {
+    const plates = [...(session?.plates || []), ...calc.plates()]
+    const rows = plates
+      .flatMap((p) => [...p.rows, ...(p.original || [])])
+      .filter((r) => r.food)
+    const items = rows.map((r) => foods.find((f) => f.name === r.food.name))
+    const swaps = plates.flatMap((p) => alternatives(p.original || []))
+    if (items.length) {
+      main.textContent = tr('Checking the ingredient…')
+      try {
+        if (!(await ensure(items))) return false
+        await ensure(swaps)
+        rows.forEach((r, i) => {
+          r.food = { ...items[i], min: r.food.min, max: r.food.max }
+        })
+      } catch {
+        return false
+      }
+      main.textContent = ''
+    }
+  }
+  return true
+}
+document.querySelector('header').inert = true
+if (await start()) {
+  document.querySelector('header').inert = false
+  window.addEventListener('hashchange', route)
+  route()
+} else {
+  document.querySelector('header').hidden = true
+  main.innerHTML =
+    '<p>' +
+    tr('FatSecret could not verify your saved foods. Your plan is unchanged.') +
+    '</p><a href="?source=fatsecret">' +
+    tr('Retry') +
+    '</a> · <a href="?source=local">' +
+    tr('Use local catalog') +
+    '</a>'
+}
 
 // Some browsers silently discard a comma in numeric inputs, turning 63,5 into 635.
 // Let the native editor handle the caret, selection and validation.

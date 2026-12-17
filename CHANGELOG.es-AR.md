@@ -1,5 +1,11 @@
 # Novedades de Swapp
 
+## December 17, 2026
+
+### Funciones
+
+- **FatSecret Basic** — Sumamos compatibilidad con FatSecret Basic para que puedas usar los mismos datos de EE. UU. en el planificador y la calculadora cuando la conexión esté configurada. Podés volver al catálogo local desde el menú.
+
 ## December 16, 2026
 
 ### Funciones

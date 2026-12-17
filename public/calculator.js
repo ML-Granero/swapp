@@ -59,11 +59,11 @@ export function serialize(state) {
     plates: state.plates.map((p) => p.rows.map((r) => [r.food.name, r.q])),
   })
 }
-export function calculator(root, { btn, modal, notify }) {
+export function calculator(root, { btn, modal, notify, suffix = '' }) {
   let state = empty(),
     day = false
   try {
-    state = restore(sessionStorage.getItem(storageKey), () =>
+    state = restore(sessionStorage.getItem(storageKey + suffix), () =>
       notify(
         tr(
           'Drinks were removed from the calculator. Review the updated totals.',
@@ -74,7 +74,7 @@ export function calculator(root, { btn, modal, notify }) {
   const plate = () => state.plates[state.index]
   function save() {
     try {
-      sessionStorage.setItem(storageKey, serialize(state))
+      sessionStorage.setItem(storageKey + suffix, serialize(state))
     } catch {
       notify(tr('Unable to save this calculation in this tab.'))
     }
@@ -204,6 +204,7 @@ export function calculator(root, { btn, modal, notify }) {
   return {
     draw,
     action,
+    plates: () => state.plates,
     entries: () => state.extras,
     recipe: () => recipePrompt(plate(), state.index, true),
   }

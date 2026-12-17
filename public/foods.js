@@ -129,6 +129,21 @@ const terms = foods.map((f) =>
     ].join(' '),
   ),
 )
+// Retain Swapp labels and portion rules only. Never reuse offline macros in Basic mode.
+export function useBasicCatalog(names) {
+  const allowed = new Set(names)
+  for (let i = foods.length - 1; i >= 0; i--) {
+    const food = foods[i]
+    if (!allowed.has(food.name)) {
+      foods.splice(i, 1)
+      terms.splice(i, 1)
+    } else {
+      delete food.values
+      delete food.fdc
+      delete food.taco
+    }
+  }
+}
 export function search(group = -1, family = '', query = '') {
   const words = clean(query).split(/\s+/)
   const matches = foods.flatMap((f, i) =>

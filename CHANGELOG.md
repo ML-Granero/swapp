@@ -1,5 +1,11 @@
 # Swapp changelog
 
+## December 17, 2026
+
+### Features
+
+- **FatSecret Basic** — We added FatSecret Basic support so you can use the same US nutrition data in the planner and calculator on configured installations. You can switch back to the local catalog from the menu.
+
 ## December 16, 2026
 
 ### Features

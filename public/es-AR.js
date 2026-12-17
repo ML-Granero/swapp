@@ -1,4 +1,17 @@
 export default {
+  'Only verified FatSecret swaps are shown.':
+    'Solo se muestran alternativas verificadas en FatSecret.',
+  'FatSecret Basic · US foods. Availability checked on selection.':
+    'FatSecret Basic · Alimentos de EE. UU. Verificamos la disponibilidad al elegir.',
+  'FatSecret is unavailable. Try again later.':
+    'FatSecret no está disponible. Volvé a intentar más tarde.',
+  'No verified FatSecret match. Try another ingredient.':
+    'No encontramos una coincidencia verificada en FatSecret. Probá con otro ingrediente.',
+  'Use local catalog': 'Usar catálogo local',
+  'Use FatSecret Basic': 'Usar FatSecret Basic',
+  'FatSecret could not verify your saved foods. Your plan is unchanged.':
+    'FatSecret no pudo verificar tus alimentos guardados. Conservamos tu plan sin cambios.',
+  Retry: 'Volver a intentar',
   'Check the meals you selected.': 'Revisá las comidas que elegiste.',
   'Use calories and macros for this meal only. Adjust the example values to fit your portion.':
     'Ingresá las calorías y los macros de esta comida. Ajustá los valores de ejemplo a tu porción.',

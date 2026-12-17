@@ -1,9 +1,9 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
-import { createClient } from './fatsecret.js'
+import { configuredClient } from './fatsecret.js'
 
-import { ingredient } from './ingredient.js'
+import { ingredient, supported } from './ingredient.js'
 
 const assets = {
   html: 'text/html',
@@ -31,7 +31,11 @@ export function server(client) {
       return send(405, { error: 'Only GET is supported.' })
     try {
       const { pathname, searchParams } = new URL(req.url, 'http://localhost')
-      if (pathname === '/api/status') return send(200, { configured: !!client })
+      if (pathname === '/api/status')
+        return send(
+          200,
+          client ? { configured: true, supported } : { configured: false },
+        )
       if (pathname === '/api/ingredient') {
         if (!client) return send(503, {})
         const result = await ingredient(client, searchParams.get('name'))
@@ -83,15 +87,8 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const {
-    FATSECRET_CLIENT_ID: id,
-    FATSECRET_CLIENT_SECRET: secret,
-    PORT = 3000,
-    HOST = '127.0.0.1',
-  } = process.env
-  server(id && secret ? createClient(id, secret) : null).listen(
-    Number(PORT),
-    HOST,
-    () => console.log('Swapp running at http://' + HOST + ':' + PORT),
+  const { PORT = 3000, HOST = '127.0.0.1' } = process.env
+  server(configuredClient(process.env)).listen(Number(PORT), HOST, () =>
+    console.log('Swapp running at http://' + HOST + ':' + PORT),
   )
 }

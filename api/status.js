@@ -1,8 +1,10 @@
+import { supported } from '../ingredient.js'
+import { configuredClient } from '../fatsecret.js'
 export default function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
-  res.json({
-    configured: Boolean(
-      process.env.FATSECRET_CLIENT_ID && process.env.FATSECRET_CLIENT_SECRET,
-    ),
-  })
+  res.json(
+    configuredClient(process.env)
+      ? { configured: true, supported }
+      : { configured: false },
+  )
 }

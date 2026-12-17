@@ -1,14 +1,14 @@
-import { createClient } from '../fatsecret.js'
-import { ingredient } from '../ingredient.js'
-const { FATSECRET_CLIENT_ID: id, FATSECRET_CLIENT_SECRET: secret } = process.env
-const client = id && secret ? createClient(id, secret) : null
+import { configuredClient } from '../fatsecret.js'
+import { sharedLookup } from '../ingredient.js'
+const client = configuredClient(process.env)
+const lookup = client && sharedLookup(client)
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'GET') return res.status(405).end()
   if (!client)
-    return res.status(503).json({ error: 'Use the example library.' })
+    return res.status(503).json({ error: 'FatSecret is not configured.' })
   try {
-    const result = await ingredient(client, req.query.name)
+    const result = await lookup(req.query.name)
     res
       .status(result ? 200 : 404)
       .json(result ?? { error: 'No matching ingredient.' })

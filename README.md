@@ -80,7 +80,7 @@ By default, Swapp keeps your plan and calculator entries in the current tab only
 
 Swapp doesn’t upload this copy or sync it across devices. Anyone using the same browser profile can access it, so leave this off on shared profiles. Uncheck it under **Back to setup** to erase the saved copy immediately, or use **Menu → Start over** in the planner. Clearing site data also removes it.
 
-If you choose **Check FatSecret** where available, Swapp sends the ingredient name to the server, which queries FatSecret for that food. Your goals and portion sizes stay in your browser. Applying live values removes the remembered copy and turns off saving for that plan. Plans containing live lookup results clear when you reload.
+With [FatSecret Basic](DEVELOPMENT.md#fatsecret-basic) configured, the planner and calculator use the US dataset. Swapp sends ingredient names for selections, saved foods and swap candidates to its server, which queries FatSecret by name and ID. Your goals and quantities stay in your browser. Swapp saves your ingredient choices separately for each catalog and fetches fresh nutrition on reload. Use **Menu → Use local catalog** to open the original catalog and its saved plans. The public food guide describes that local catalog.
 
 ## Ingredient library
 

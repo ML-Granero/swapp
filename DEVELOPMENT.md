@@ -12,15 +12,16 @@ You can serve the contents of [public/](public/) from any static web host. The p
 
 For live lookups, provide server endpoints at `/api/status` and `/api/ingredient`. See [api/](api/) for the handlers. The [local server](server.js) also provides `/api/foods` and `/api/food` for development.
 
-## Optional FatSecret lookup
+## FatSecret Basic
 
-1. Obtain [FatSecret OAuth credentials](https://platform.fatsecret.com/docs/guides/authentication/oauth2) and configure any outbound IP allowlist required by your account.
-2. Set `FATSECRET_CLIENT_ID` and `FATSECRET_CLIENT_SECRET` in a private local `.env` file or in the server environment. Never commit credentials or expose them to the browser.
-3. Restart the server. Select an eligible gram-based ingredient and choose **Check FatSecret**.
+Set one pair of server-only environment variables and restart or redeploy. Keep secrets out of Git and the browser.
 
-The server uses the basic scope. [ingredient.js](ingredient.js) matches supported names, checks the detail record and scales a complete gram serving. If no match is found, Swapp keeps the existing values.
+- [OAuth 1](https://platform.fatsecret.com/docs/guides/authentication/oauth1) uses `FATSECRET_CONSUMER_KEY` and `FATSECRET_CONSUMER_SECRET` for signed requests if your account offers these keys.
+- [OAuth 2](https://platform.fatsecret.com/docs/guides/authentication/oauth2) uses `FATSECRET_CLIENT_ID` and `FATSECRET_CLIENT_SECRET` with the basic scope. Register your server's outbound IP addresses in the FatSecret dashboard.
 
-Live lookup sends the ingredient name to the server and a search query and food ID to the provider. Plans containing live results stay in memory and clear on reload. Review provider entries, terms, [attribution](https://platform.fatsecret.com/attribution) and request limits before enabling public access.
+`/api/status` reports credential presence only. Verify a real lookup via `/api/ingredient?name=Tomato` before relying on the integration. Basic uses a US-only shortlist in [ingredient.js](ingredient.js). Each new match normally costs one search and one food detail call. Only matching names, IDs and complete gram servings are used. Check each mapping against live results before expanding it. A missing match stays unavailable. Meal locking requests alternatives in selected groups. Check the [daily quota](https://platform.fatsecret.com/api-editions) in your developer account. Public endpoints can receive traffic from anyone. The short-lived per-instance cache reduces repeated calls but cannot enforce a global quota.
+
+The client uses one set of results per document, refreshed on reload and after 23 hours. Production functions share results for up to 15 minutes per instance. Never publish provider results in the repository. Review [storage terms](https://platform.fatsecret.com/terms) and [attribution](https://platform.fatsecret.com/attribution). Open `?source=local` for the bundled catalog, including Argentine hake. Each source keeps independent plans.
 
 Powered by [fatsecret Platform API](https://platform.fatsecret.com/).
 
