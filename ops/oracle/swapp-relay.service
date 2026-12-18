@@ -1,0 +1,21 @@
+[Unit]
+Description=Swapp FatSecret relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=swapp-relay
+WorkingDirectory=/etc/swapp-relay
+ExecStart=/usr/bin/python3 -I -B /opt/swapp-relay/relay.py
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateDevices=true
+RestrictAddressFamilies=AF_INET AF_UNIX AF_INET6
+LimitNOFILE=512
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target

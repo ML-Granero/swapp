@@ -1,3 +1,4 @@
+import { relayRequest } from './relay.js'
 import { createHmac, randomUUID } from 'node:crypto'
 const encode = (v) =>
   encodeURIComponent(v).replace(
@@ -25,7 +26,7 @@ function signedQuery(url, params, key, secret) {
     .digest('base64')
   return query + '&oauth_signature=' + encode(signature)
 }
-export function configuredClient(env, request = fetch) {
+export function configuredClient(env, request = relayRequest(env)) {
   const {
     FATSECRET_CONSUMER_KEY: key,
     FATSECRET_CONSUMER_SECRET: consumerSecret,
