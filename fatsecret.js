@@ -75,6 +75,15 @@ export function byWeight(food) {
   }
 }
 
+// Expose only an error category. Provider messages can include IPs and IDs.
+async function providerError(response, stage) {
+  const body = await response.text()
+  const blocked = /(?:\bip\b|ip_address|whitelist|allowlist)/i.test(body)
+  const err = Error('FatSecret request failed')
+  err.code = blocked ? 'IP_RESTRICTED' : stage
+  return err
+}
+
 export function createClient(id, secret, request = fetch, signed = false) {
   let session, pending
   async function getToken() {
@@ -93,7 +102,7 @@ export function createClient(id, secret, request = fetch, signed = false) {
         }),
       },
     )
-    if (!response.ok) throw Error('Authorization failed')
+    if (!response.ok) throw await providerError(response, 'TOKEN_FAILED')
     const data = await response.json()
     if (!data.access_token) throw Error('Token missing')
     session = {
@@ -122,9 +131,9 @@ export function createClient(id, secret, request = fetch, signed = false) {
       session = undefined
       return call(path, params, false)
     }
-    if (!response.ok) throw Error('Request failed')
+    if (!response.ok) throw await providerError(response, 'REQUEST_FAILED')
     const data = await response.json()
-    if (data.error) throw Error('Provider error')
+    if (data.error) throw await providerError(Response.json(data.error), 'REQUEST_FAILED')
     return data
   }
   return {

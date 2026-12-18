@@ -12,7 +12,10 @@ export default async function handler(req, res) {
     res
       .status(result ? 200 : 404)
       .json(result ?? { error: 'No matching ingredient.' })
-  } catch {
-    res.status(502).json({ error: 'Lookup unavailable.' })
+  } catch (err) {
+    const code = ['IP_RESTRICTED', 'TOKEN_FAILED', 'REQUEST_FAILED'].includes(err.code)
+      ? err.code
+      : 'LOOKUP_FAILED'
+    res.status(502).json({ error: 'Lookup unavailable.', code })
   }
 }

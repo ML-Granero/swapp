@@ -107,3 +107,14 @@ test('invalid input, no metric data and provider errors are handled separately',
   assert.equal(response.status, 502)
   assert.doesNotMatch(await response.text(), /private details/)
 })
+
+test('an IP rejection is distinguishable without exposing the provider response', async () => {
+  const client = createClient('demo', 'fake', async () =>
+    Response.json({error: 'IP address not allowed: 192.0.2.1'}, {status: 403}),
+  )
+  await assert.rejects(client.search('Tomato'), (err) => {
+    assert.equal(err.code, 'IP_RESTRICTED')
+    assert.doesNotMatch(err.message, /192\.0\.2/)
+    return true
+  })
+})
